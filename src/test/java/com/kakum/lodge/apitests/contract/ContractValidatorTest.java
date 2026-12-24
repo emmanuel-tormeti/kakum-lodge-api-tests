@@ -11,7 +11,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Proves the validator's settings with made-up responses, so it needs no running API. */
 @DisplayName("Contract validator")
 class ContractValidatorTest {
 
@@ -51,7 +50,6 @@ class ContractValidatorTest {
                 errorsIn(validator, response(200, JSON, CABIN_WITH_A_TEXT_ID)));
     }
 
-    // Why every test of a success body also asserts the content type.
     @Test
     void doesNotCheckABodyThatIsNotJson() {
         assertEquals(List.of(),
