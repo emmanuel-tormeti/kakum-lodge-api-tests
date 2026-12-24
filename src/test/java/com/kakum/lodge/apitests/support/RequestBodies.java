@@ -27,6 +27,10 @@ public final class RequestBodies {
         return read("online-booking.json");
     }
 
+    public static ObjectNode onlineBooking(String checkIn, String checkOut) {
+        return onlineBooking().put("checkIn", checkIn).put("checkOut", checkOut);
+    }
+
     private static ObjectNode read(String fileName) {
         String path = ConfigFile.load().required(DIRECTORY_KEY) + "/" + fileName;
         try {
