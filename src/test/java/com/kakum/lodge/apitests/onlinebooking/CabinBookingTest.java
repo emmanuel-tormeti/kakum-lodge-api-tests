@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.kakum.lodge.apitests.client.LodgeApi;
+import com.kakum.lodge.apitests.support.CreatedBooking;
 import com.kakum.lodge.apitests.support.LodgeData;
 import com.kakum.lodge.apitests.support.RequestBodies;
 import io.restassured.http.ContentType;
@@ -32,19 +33,11 @@ class CabinBookingTest {
 
         Response created = api.bookOnline(cabinId, booking, LodgeData.newKey());
 
-        created.then()
-                .statusCode(201)
-                .header(LodgeApi.IDEMPOTENT_REPLAYED, nullValue());
+        CreatedBooking.idOf(created);
+        created.then().header(LodgeApi.IDEMPOTENT_REPLAYED, nullValue());
         assertEquals(THREE_NIGHTS_AT_100, created.jsonPath().getDouble("totalPrice"));
         assertHoldsTheBooking(created, cabinId, booking);
-
-        long id = created.jsonPath().getLong("id");
-        assertEquals("/api/bookings/" + id, LodgeApi.locationPath(created));
-
-        Response fetched = api.getCreated(created);
-        fetched.then().statusCode(200);
-        assertEquals(id, fetched.jsonPath().getLong("id"));
-        assertHoldsTheBooking(fetched, cabinId, booking);
+        assertHoldsTheBooking(api.getCreated(created), cabinId, booking);
     }
 
     private static void assertHoldsTheBooking(Response response, long cabinId, ObjectNode sent) {
