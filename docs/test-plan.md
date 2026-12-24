@@ -73,7 +73,7 @@ Exact versions are pinned in `pom.xml` and `.mvn/wrapper/maven-wrapper.propertie
 | Scenario tests | `src/test` |
 | Suite Docker image | `Dockerfile` |
 | CI workflow | `.github/workflows/api-tests.yml` |
-| Allure HTML report | Artifact of each CI run |
+| Allure HTML report | GitHub Pages for the latest run on `main`, and an artifact of each CI run |
 | Sample Allure report | `docs/sample-report/index.html` |
 | Postman collection | `postman/kakum-lodge.postman_collection.json` |
 | Known findings | `docs/known-findings.md` |
@@ -429,7 +429,7 @@ F1 to F3 come from `BookingService`, which only checks that the cabin exists and
 
 | Reader | What they read | Where |
 |---|---|---|
-| Lodge manager | Pass or fail, the known findings warning, the HTML report | CI job summary and report artifact |
+| Lodge manager | Pass or fail, the known findings warning, the HTML report | CI job summary and the report on GitHub Pages |
 | Front desk | Known findings that affect daily bookings | Section 13, passed on by the manager |
 | API developers | The failed test with its recorded request and response | Report artifact |
 | QA engineers | This note, the full results | This repository and the results artifact |
@@ -439,7 +439,7 @@ F1 to F3 come from `BookingService`, which only checks that the cabin exists and
 1. A failed test turns the CI run red. The results and report are still attached.
 2. GitHub notifies the person whose push started the run, depending on their notification settings.
 3. That person follows section 16 and raises a defect with the API developers.
-4. That person tells the manager if a booking can be duplicated or overlapped. The manager gets no automatic message, and needs a GitHub login to download the report.
+4. That person tells the manager if a booking can be duplicated or overlapped. The manager gets no automatic message, but can read the report on GitHub Pages without a GitHub login.
 
 ## 16. When a test fails
 
