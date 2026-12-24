@@ -4,9 +4,11 @@
 
 The front desk relies on this API every day, and a past release double-booked a cabin. This suite must fail when:
 
-- a retried booking request creates a second booking
-- the online booking endpoint accepts overlapping dates
+- a retried online booking request creates a second booking
+- an overlapping booking can slip through, online or at the front desk
 - an existing endpoint stops following its contract
+
+Two of these are true of the API today, so **the suite fails today, on purpose**: findings F1 and F4 in section 13.
 
 ## 2. Test basis
 
@@ -14,7 +16,7 @@ The front desk relies on this API every day, and a past release double-booked a 
 - **The contract:** `docs/openapi.json` from [kakum-lodge-api](https://github.com/emmanuel-tormeti/kakum-lodge-api) at commit `4ed2c80`, the version under test. This repository keeps a pinned copy in `src/test/resources/openapi.json`.
 - **The API's design note:** `docs/api-design.md` at the same commit, for rules the contract cannot express, such as overlaps and retries.
 
-Where these disagree with the running API, the difference is a known finding (section 13).
+Where these disagree with the running API, the difference is a known finding (section 13). The brief outranks the design note: the note accepts F1 as a known limit, but the brief does not.
 
 ## 3. Endpoints in scope
 
@@ -84,7 +86,9 @@ Exact versions are pinned in `pom.xml` and `.mvn/wrapper/maven-wrapper.propertie
 
 **Assumptions**
 
-- The expected results are what a local API at `4ed2c80` returned, except RTY-TP-005 and OVL-TP-005, which come from its code and design note.
+- The expected results are what a local API at `4ed2c80` returned, except:
+  - RTY-TP-005 and OVL-TP-005, which come from its code and design note
+  - F1, which comes from the brief, and F4, which comes from the contract
 - One instance of the API is running. Its booking lock does not protect several.
 - A price is nights × nightly rate. Seasonal pricing will change that, so ONB-TP-001 will need a review.
 - Past and future dates are treated alike, so fixed dates are safe in tests.
@@ -109,13 +113,15 @@ Run the commands from the root of this repository, with `kakum-lodge-api` cloned
 
 | Exit criterion | Check |
 |---|---|
-| Every automated test passes | `./mvnw clean test` ends in `BUILD SUCCESS` |
+| No test fails except F1 and F4 | After `./mvnw clean test`, `grep -lE '<(failure\|error) ' target/surefire-reports/TEST-*.xml` prints only the file of `KnownFindingsTest`, and the last `Tests run` line shows `Failures: 2, Errors: 1` |
 | No test was skipped | After that run, `grep -L 'skipped="0"' target/surefire-reports/TEST-*.xml` prints nothing |
 | The two main promises are proved | `./mvnw clean test -Dtest='BookingRetryTest,BookingOverlapTest'` ends in `BUILD SUCCESS` |
-| Every scenario in sections 11 and 12 has a passing test, or a recorded manual pass | Yes or no |
+| Every scenario in sections 11 and 12 has a passing test | Yes or no |
 | Every failure is fixed, or listed in section 13 | Yes or no |
-| The CI run for the latest commit is green, with the report attached | Yes or no |
-| The manager has been told about F1 | Yes or no |
+| The CI summary for the latest commit says "Nothing else failed", and the report is attached | Yes or no |
+| The manager has been told about F1 and F4 | Yes or no |
+
+These criteria say when testing is finished, not that the API is ready to release. **While F1 or F4 fails, the CI run is red and the API does not meet the brief.** `./mvnw clean test` ends in `BUILD SUCCESS` only once both are fixed.
 
 ## 8. Risks
 
@@ -123,11 +129,12 @@ Highest priority first. Likelihood and impact are the author's judgement.
 
 | Risk | Kind | Likelihood | Impact | Scenarios or mitigation |
 |---|---|---|---|---|
-| The front desk double-books a cabin | Product | High | High | F1, F3: reported, not prevented |
-| A passing suite is read as "double booking is impossible" | Project | Medium | High | Warning in every CI summary; "Known findings" label in the report |
+| The front desk double-books a cabin | Product | High | High | F1 fails the run until the API refuses the overlap. F3 is a documented limit |
+| The run is always red, so a new failure goes unnoticed | Project | High | High | The CI summary lists the expected failures and any other failure separately. An expected failure must also show its known symptom |
+| A failure is hidden by disabling its test | Project | Medium | High | No test is skipped or allowed to fail; the summary shows the skipped count |
 | A retry creates a second online booking | Product | Medium | High | RTY-TP-001 to RTY-TP-006 |
-| An existing endpoint stops following its contract | Product | Medium | High | All CAB-TP and FDB-TP scenarios |
-| The deployed API is not the version under test | Project | Medium | High | Clear the `BASE_URL` repository variable, so CI builds `4ed2c80` itself |
+| An existing endpoint stops following its contract | Product | Medium | High | All CAB-TP and FDB-TP scenarios; F4 for the history |
+| The deployed API is not the version under test | Project | Medium | High | Clear the `BASE_URL` repository variable, so CI builds the tag `lab-baseline` itself |
 | An overlapping online booking is accepted | Product | Low | High | OVL-TP-001 to OVL-TP-005 |
 | The deployed API is asleep or restarts during a run | Project | High | Medium | CI waits until it answers; run again after a restart |
 | A wrong price is charged or recorded | Product | Medium | Medium | ONB-TP-001, HIS-TP-001, HIS-TP-002 |
@@ -167,7 +174,13 @@ From the root of this repository:
 ./mvnw clean test
 ```
 
-The run passes when Maven prints `BUILD SUCCESS`. Any failed test gives `BUILD FAILURE` and a non-zero exit code.
+Any failed test gives `BUILD FAILURE` and a non-zero exit code. **Today that is the expected result**, with this last count:
+
+```text
+Tests run: 137, Failures: 2, Errors: 1, Skipped: 0
+```
+
+The two failures are F1 and the error is F4 (section 13). Any other failure is new.
 
 To run one class, or to use another address:
 
@@ -181,7 +194,7 @@ The address is taken from the `BASE_URL` system property, then the `BASE_URL` en
 
 Results are written to `target/allure-results` and `target/surefire-reports`.
 
-The suite will also run from its own Docker image. In GitHub Actions, the suite will run against the repository variable `BASE_URL` if it is set. If not, it will build and start the API at `4ed2c80` itself.
+The suite also runs from its own Docker image, which is how GitHub Actions runs it. There it tests the address in the repository variable `BASE_URL` if that is set. If not, it builds and starts the API itself from the tag `lab-baseline`, which is on commit `4ed2c80`.
 
 ### 9.4 Run a scenario by hand
 
@@ -366,7 +379,11 @@ These need no running API.
 | Test class | Proves |
 |---|---|
 | `BaseUrlTest` | The order in which the API address is chosen |
+| `ConfigFileTest` | A missing or blank setting stops the run with a clear message |
 | `ContractValidatorTest` | An undeclared response field is accepted; a wrong type or an undeclared status is rejected |
+| `ResponseContractFilterTest` | For a request that is wrong on purpose, only the response is checked |
+| `RequestBodiesTest` | The valid bodies in `src/test/resources/testdata` follow the contract |
+| `ErrorBodiesTest` | The checks for error bodies A and S do not accept each other's body |
 
 ## 12. The two main promises
 
@@ -401,18 +418,30 @@ The first booking is 2030-03-10 to 2030-03-13. Each later request uses a **new**
 
 ## 13. Known findings
 
+`KnownFindingsTest` covers all four. They are of two kinds.
+
+**Defects.** The brief or the contract forbids them, so the test asserts the correct behaviour and **fails until the API is fixed**.
+
+| ID | Finding | How to see it | Expected | Today's result |
+|---|---|---|---|---|
+| F1 | **The front desk can double-book a cabin.** The old POST and PUT do not check for overlaps | POST `/api/bookings` for dates already booked, or PUT a booking onto them | 409, and nothing is stored or changed | 201 for POST, 200 for PUT |
+| F4 | The history breaks the contract for front desk bookings | GET the history of a booking made with POST `/api/bookings` | A body that follows the contract, where `chargedPrice` is a `number` | `chargedPrice` is `null` |
+
+**Documented limits.** The API's design note accepts them, so the test asserts today's result. It passes while the limit exists and fails if the limit changes.
+
 | ID | Finding | How to see it | Today's result |
 |---|---|---|---|
-| F1 | **The front desk can double-book a cabin.** The old POST and PUT do not check for overlaps | POST `/api/bookings` for dates already booked, or PUT a booking onto them | 201 for POST, 200 for PUT |
 | F2 | The front desk can book more guests than the cabin sleeps | POST or PUT with `guests` 9 in a cabin that sleeps 2 | 201 for POST, 200 for PUT |
 | F3 | Repeating a front desk POST creates a second booking | Send the same POST `/api/bookings` twice | 201 twice; the cabin has two bookings |
-| F4 | The history breaks the contract for front desk bookings | GET the history of a booking made with POST `/api/bookings` | `chargedPrice` is `null`; the contract says `number` |
 
-F1 to F3 come from `BookingService`, which only checks that the cabin exists and that check-out is after check-in. The API's design note lists them as known limits. F4 is a difference between the code and `openapi.json`.
+F3 is a duplicate booking, which the brief also names. It stays a limit because the front desk request carries no key, so the API cannot tell a retry from a second booking made on purpose. An exact repeat is also an overlap, so the F1 failure already covers it, and fixing F1 will stop it.
 
-`KnownFindingsTest` will assert today's result for each finding. These tests pass while the problem exists and fail when the API changes, so that the finding gets reviewed.
+F1 to F3 come from `BookingService`, which only checks that the cabin exists and that check-out is after check-in. F4 is a difference between the code and `openapi.json`.
 
-**A passing suite therefore does not mean the front desk cannot double-book.** It means the online endpoint refuses overlaps and nothing else has changed.
+**When F1 is fixed:**
+
+- The contract must list 409 for the old POST and PUT, and the pinned copy must be updated. Until then F1 fails with `Response status 409 not defined`.
+- F3 will fail, because a repeated booking is also an overlap. Review it and change its expected result.
 
 ## 14. Not covered
 
@@ -429,21 +458,23 @@ F1 to F3 come from `BookingService`, which only checks that the cabin exists and
 
 | Reader | What they read | Where |
 |---|---|---|
-| Lodge manager | Pass or fail, the known findings warning, the HTML report | CI job summary and the report on GitHub Pages |
+| Lodge manager | The expected failures, whether anything else failed, the HTML report | CI job summary and the report on GitHub Pages |
 | Front desk | Known findings that affect daily bookings | Section 13, passed on by the manager |
 | API developers | The failed test with its recorded request and response | Report artifact |
-| QA engineers | This note, the full results | This repository and the results artifact |
+| QA engineers | This plan, the full results | This repository and the results artifact |
 
 **How a failure reaches them:**
 
-1. A failed test turns the CI run red. The results and report are still attached.
+1. A failed test turns the CI run red. The results and report are still attached, and the report is still published. Because of F1 and F4 the run is red today, so read the job summary: it lists the expected failures and says separately whether anything else failed.
 2. GitHub notifies the person whose push started the run, depending on their notification settings.
-3. That person follows section 16 and raises a defect with the API developers.
+3. If anything else failed, that person follows section 16 and raises a defect with the API developers.
 4. That person tells the manager if a booking can be duplicated or overlapped. The manager gets no automatic message, but can read the report on GitHub Pages without a GitHub login.
 
 ## 16. When a test fails
 
-1. Open the failed test in the Allure report or in `target/surefire-reports`, and compare the recorded request and response with the scenario in this note.
+1. Read "Other failures" in the CI job summary. If it says "Nothing else failed", only F1 and F4 failed, as expected. For a local run, compare the failed tests with section 13.
 2. If many tests fail, check that the API answers at `BASE_URL` and did not restart during the run.
-3. If the response differs from this note, report it as a defect in the API. Do not weaken the test.
-4. If only `KnownFindingsTest` fails, the API's behaviour has changed: review the finding, then update section 13 and the test.
+3. Open each other failed test in the Allure report or in `target/surefire-reports`, and compare the recorded request and response with the scenario in this plan.
+4. If the response differs from this plan, report it as a defect in the API. Do not weaken, skip or disable the test.
+5. If F1 or F4 passes, or fails with a different message, the API may have been fixed. The summary lists it under "Known findings that did not fail as expected". Review section 13, then update it together with `docs/known-findings.md` and the list in `scripts/write-summary.sh`.
+6. If F2 or F3 fails, a documented limit has changed. Review section 13, then update it together with `docs/known-findings.md` and the test.
