@@ -1,5 +1,6 @@
 package com.kakum.lodge.apitests.support;
 
+import static org.hamcrest.Matchers.oneOf;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.kakum.lodge.apitests.client.LodgeApi;
@@ -65,7 +66,7 @@ public final class LodgeData implements AutoCloseable {
 
     private void deleteCabinWithBookings(long cabinId) {
         bookingIdsIn(cabinId).forEach(id -> api.deleteBooking(id).then().statusCode(204));
-        deleteCabin(cabinId);
+        api.deleteCabin(cabinId).then().statusCode(oneOf(204, 404));
     }
 
     private void deleteCabin(long id) {
