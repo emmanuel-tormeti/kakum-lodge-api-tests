@@ -89,9 +89,11 @@ jobs:
 
       - name: Write the job summary
         if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        env:
+          SUITE_OUTCOME: ${{ steps.suite.outcome }}
         run: |
           ./scripts/write-summary.sh target/surefire-reports \
-            "${BASE_URL:-$API_REPOSITORY at $API_REF}" >> "$GITHUB_STEP_SUMMARY"
+            "${BASE_URL:-$API_REPOSITORY at $API_REF}" "$SUITE_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Node
         if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
