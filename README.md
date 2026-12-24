@@ -1,9 +1,10 @@
 # Kakum Lodge API tests
 
-Automated tests for the [Kakum Lodge booking API](https://github.com/emmanuel-tormeti/kakum-lodge-api), covering all 13 operations. Built with JUnit, REST Assured, an OpenAPI validator and Allure.
+[![API tests](https://github.com/emmanuel-tormeti/kakum-lodge-api-tests/actions/workflows/api-tests.yml/badge.svg?branch=main)](https://github.com/emmanuel-tormeti/kakum-lodge-api-tests/actions/workflows/api-tests.yml?query=branch%3Amain)
 
-> [!WARNING]
-> **The run fails today, on purpose.** Three tests fail because of two defects in the API: the front desk can double-book a cabin (F1), and the history of a front desk booking breaks the contract (F4). See the [known findings](docs/known-findings.md).
+The badge shows failing on purpose while the API has two [known findings](docs/known-findings.md): the front desk can double-book a cabin (F1), and the history of a front desk booking breaks the contract (F4).
+
+Automated tests for the [Kakum Lodge booking API](https://github.com/emmanuel-tormeti/kakum-lodge-api), covering all 13 operations. Built with JUnit, REST Assured, an OpenAPI validator and Allure.
 
 ## Run it
 
