@@ -1,0 +1,87 @@
+name: API tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Leave the repository variable unset to test the pinned tag instead of a deployed API.
+  BASE_URL: ${{ vars.BASE_URL }}
+  API_REPOSITORY: emmanuel-tormeti/kakum-lodge-api
+  API_REF: lab-baseline
+  API_PORT: 8080
+  API_CONTAINER: kakum-lodge-api
+  API_MAX_WAIT_SECONDS: 300
+  API_RETRY_DELAY_SECONDS: 5
+  API_REQUEST_TIMEOUT_SECONDS: 10
+  SUITE_CONTAINER: kakum-lodge-api-tests
+  NETWORK: kakum-lodge
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the suite image
+        run: docker build --tag "$SUITE_CONTAINER" .
+
+      - name: Create the Docker network
+        run: docker network create "$NETWORK"
+
+      - name: Check out the API
+        if: ${{ env.BASE_URL == '' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.API_REPOSITORY }}
+          ref: ${{ env.API_REF }}
+          path: api
+          persist-credentials: false
+
+      - name: Start the API
+        id: api
+        if: ${{ env.BASE_URL == '' }}
+        run: |
+          docker build --tag "$API_CONTAINER" api
+          docker run --detach --name "$API_CONTAINER" --network "$NETWORK" \
+            --env PORT="$API_PORT" --publish "$API_PORT:$API_PORT" "$API_CONTAINER"
+
+      - name: Wait for the API
+        # --retry-max-time ends the wait. The --retry count is only set high enough not to end it first.
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --retry "$API_MAX_WAIT_SECONDS" --retry-delay "$API_RETRY_DELAY_SECONDS" \
+            --retry-all-errors --retry-max-time "$API_MAX_WAIT_SECONDS" \
+            --max-time "$API_REQUEST_TIMEOUT_SECONDS" \
+            "${BASE_URL:-http://localhost:$API_PORT}/api/cabins"
+
+      - name: Run the suite
+        id: suite
+        run: |
+          docker run --name "$SUITE_CONTAINER" --network "$NETWORK" \
+            --env BASE_URL="${BASE_URL:-http://$API_CONTAINER:$API_PORT}" "$SUITE_CONTAINER"
+
+      - name: Copy the results
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        run: docker cp "$SUITE_CONTAINER:/suite/target/." target
+
+      - name: Upload the results
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: |
+            target/allure-results
+            target/surefire-reports
+          if-no-files-found: error
+
+      - name: Show the API log
+        if: ${{ failure() && steps.api.outcome == 'success' }}
+        run: docker logs "$API_CONTAINER"
