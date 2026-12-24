@@ -17,6 +17,7 @@ import io.restassured.response.Response;
 import java.util.List;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Known findings")
 class KnownFindingsTest {
 
+    private static final String KNOWN_DEFECT = "known-defect";
     private static final int MORE_THAN_THE_CABIN_SLEEPS = 9;
 
     private final LodgeApi api = LodgeApi.forValidRequests();
@@ -35,6 +37,7 @@ class KnownFindingsTest {
     private final LodgeData data = new LodgeData();
 
     @Test
+    @Tag(KNOWN_DEFECT)
     @DisplayName("F1 The front desk cannot book dates that are already booked")
     void frontDeskCannotBookDatesAlreadyBooked() {
         long cabinId = data.newCabin();
@@ -51,6 +54,7 @@ class KnownFindingsTest {
     }
 
     @Test
+    @Tag(KNOWN_DEFECT)
     @DisplayName("F1 The front desk cannot move a booking onto dates that are already booked")
     void frontDeskCannotMoveABookingOntoBookedDates() {
         long cabinId = data.newCabin();
@@ -104,6 +108,7 @@ class KnownFindingsTest {
     }
 
     @Test
+    @Tag(KNOWN_DEFECT)
     @DisplayName("F4 The history of a front desk booking follows the contract")
     void historyOfAFrontDeskBookingFollowsTheContract() {
         long id = book(RequestBodies.frontDeskBooking(data.newCabin()));
