@@ -47,8 +47,20 @@ public final class LodgeApi {
         return new LodgeApi(new ResponseContractFilter(CONTRACT));
     }
 
+    public Response allCabins() {
+        return request().get(CABINS);
+    }
+
     public Response createCabin(Object body) {
         return requestWith(body).post(CABINS);
+    }
+
+    public Response getCabin(Object id) {
+        return request().get(CABIN, id);
+    }
+
+    public Response changeCabin(Object id, Object body) {
+        return requestWith(body).put(CABIN, id);
     }
 
     public Response deleteCabin(Object id) {

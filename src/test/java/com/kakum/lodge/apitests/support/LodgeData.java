@@ -26,6 +26,14 @@ public final class LodgeData implements AutoCloseable {
         return id;
     }
 
+    /** Also takes a refused request, in case the API stores a cabin it should have refused. */
+    public Response removeLater(Response cabinAnswer) {
+        if (cabinAnswer.statusCode() == 201) {
+            cabinIds.add(cabinAnswer.jsonPath().getLong("id"));
+        }
+        return cabinAnswer;
+    }
+
     public long unknownCabin() {
         long id = createCabin();
         deleteCabin(id);
