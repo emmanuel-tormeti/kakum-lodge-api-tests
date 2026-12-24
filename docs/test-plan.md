@@ -368,30 +368,14 @@ The first booking is 2030-03-10 to 2030-03-13. Each later request uses a **new**
 
 ## 13. Known findings
 
-`KnownFindingsTest` covers all four. They are of two kinds.
+| ID | Defect or limit | Fails the run |
+|---|---|---|
+| F1 | The front desk can double-book a cabin | Yes, 2 tests |
+| F2 | The front desk can book more guests than a cabin sleeps | No, documented limit |
+| F3 | A repeated front desk request creates a second booking | No, documented limit |
+| F4 | The history of a front desk booking breaks the contract | Yes, 1 test |
 
-**Defects.** The brief or the contract forbids them, so the test asserts the correct behaviour and **fails until the API is fixed**.
-
-| ID | Finding | How to see it | Expected | Today's result |
-|---|---|---|---|---|
-| F1 | **The front desk can double-book a cabin.** The old POST and PUT do not check for overlaps | POST `/api/bookings` for dates already booked, or PUT a booking onto them | 409, and nothing is stored or changed | 201 for POST, 200 for PUT |
-| F4 | The history breaks the contract for front desk bookings | GET the history of a booking made with POST `/api/bookings` | A body that follows the contract, where `chargedPrice` is a `number` | `chargedPrice` is `null` |
-
-**Documented limits.** The API's design note accepts them, so the test asserts today's result. It passes while the limit exists and fails if the limit changes.
-
-| ID | Finding | How to see it | Today's result |
-|---|---|---|---|
-| F2 | The front desk can book more guests than the cabin sleeps | POST or PUT with `guests` 9 in a cabin that sleeps 2 | 201 for POST, 200 for PUT |
-| F3 | Repeating a front desk POST creates a second booking | Send the same POST `/api/bookings` twice | 201 twice; the cabin has two bookings |
-
-F3 is a duplicate booking, which the brief also names. It stays a limit because the front desk request carries no key, so the API cannot tell a retry from a second booking made on purpose. An exact repeat is also an overlap, so the F1 failure already covers it, and fixing F1 will stop it.
-
-F1 to F3 come from `BookingService`, which only checks that the cabin exists and that check-out is after check-in. F4 is a difference between the code and `openapi.json`.
-
-**When F1 is fixed:**
-
-- The contract must list 409 for the old POST and PUT, and the pinned copy must be updated. Until then F1 fails with `Response status 409 not defined`.
-- F3 will fail, because a repeated booking is also an overlap. Review it and change its expected result.
+`KnownFindingsTest` covers all four. For the expected and actual results, the causes, and what to do after a fix, see [Known findings](known-findings.md).
 
 ## 14. Not covered
 
@@ -426,5 +410,5 @@ F1 to F3 come from `BookingService`, which only checks that the cabin exists and
 2. If many tests fail, check that the API answers at `BASE_URL` and did not restart during the run.
 3. Open each other failed test in the Allure report or in `target/surefire-reports`, and compare the recorded request and response with the scenario in this plan.
 4. If the response differs from this plan, report it as a defect in the API. Do not weaken, skip or disable the test.
-5. If F1 or F4 passes, or fails with a different message, the API may have been fixed. The summary lists it under "Known findings that did not fail as expected". Review section 13, then update it together with `docs/known-findings.md` and the list in `scripts/write-summary.sh`.
-6. If F2 or F3 fails, a documented limit has changed. Review section 13, then update it together with `docs/known-findings.md` and the test.
+5. If F1 or F4 passes, or fails with a different message, the API may have been fixed. The summary lists it under "Known findings that did not fail as expected". Review it in [Known findings](known-findings.md), then update that file, section 13 and the list in `scripts/write-summary.sh`.
+6. If F2 or F3 fails, a documented limit has changed. Review it in [Known findings](known-findings.md), then update that file, section 13 and the test.

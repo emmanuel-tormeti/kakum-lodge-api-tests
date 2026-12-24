@@ -29,15 +29,19 @@ The design note lists F1 as a limit too. It is a defect here because the brief s
 
 1. Add the overlap check to both operations in the API.
 2. List 409 for both in the API's `openapi.json`, then copy that file to `src/test/resources/openapi.json`. Without this step, F1 still fails with `Response status 409 not defined`.
-3. Review F3. Its test will fail, because a repeated booking is also an overlap.
+3. Review F3 and change its expected result. Its test will fail, because a repeated booking is also an overlap.
 
 ## F2: the front desk can book more guests than a cabin sleeps
 
-**Effect:** a cabin that sleeps 2 can be booked for 9 guests, with POST or PUT. The online endpoint refuses this with 400.
+**Effect:** a cabin that sleeps 2 can be booked for 9 guests, with POST (201) or PUT (200). The online endpoint refuses this with 400.
+
+**Cause:** `BookingService` does not compare the guests with what the cabin sleeps.
 
 ## F3: a repeated front desk request creates a second booking
 
-**Effect:** sending the same `POST /api/bookings` twice, for example after a lost connection, stores two bookings. The endpoint has no `Idempotency-Key`. The online endpoint does, and a retry there never books twice.
+**Effect:** sending the same `POST /api/bookings` twice, for example after a lost connection, answers 201 both times and stores two bookings. The online endpoint never books twice on a retry.
+
+**Cause:** the front desk endpoint has no `Idempotency-Key`, and `BookingService` does not look for overlaps.
 
 **Why it is not listed as a defect:** F3 is a duplicate booking, which the brief also names. It stays a limit because the front desk request carries no key, so the API cannot tell a retry from a second booking made on purpose. An exact repeat is also an overlap, so the F1 failure already covers it, and fixing F1 will stop it.
 

@@ -4,12 +4,9 @@ What the suite proves, why it is built this way, and what it leaves out. The sce
 
 ## The run is red today, on purpose
 
-The manager asked for a suite that fails loudly when a booking can be duplicated, an overlap can slip through, or an endpoint breaks its contract. Two of these are true of the API today, so three tests fail:
+The manager asked for a suite that fails loudly when a booking can be duplicated, an overlap can slip through, or an endpoint breaks its contract. The API does two of these today, so the tests for F1 and F4 fail. See the [known findings](known-findings.md).
 
-- **F1:** the front desk can double-book a cabin, with POST and with PUT.
-- **F4:** the history of a front desk booking breaks the contract.
-
-No test is skipped or allowed to fail. The CI job summary names these failures and says separately whether anything else failed, so that a new problem is not lost in a red run. Details are in the [known findings](known-findings.md).
+No test is skipped or allowed to fail. So that a new problem is not lost in a red run, the [CI job summary](../README.md#results-in-github-actions) lists it separately.
 
 ## What proves the main promises
 
@@ -27,7 +24,7 @@ Every retry and overlap test was shown to fail, first with a wrong input and the
 - **Contract and values are both checked.** The contract marks no response field as required, so the validator alone would accept an empty object. Tests also assert the values.
 - **New response fields are accepted.** Seasonal pricing may add some, and that should not fail the suite.
 - **Each test makes its own cabin and removes it.** Seeded data is never touched. If the cleanup fails, the test fails.
-- **F2 and F3 assert today's behaviour.** The API documents them as limits. F3 does create a duplicate booking, but an exact repeat is also an overlap, so the F1 failure already covers it.
+- **F2 and F3 assert today's behaviour.** The API documents them as limits. F3 is a duplicate booking, so the known findings explain [why it is not a defect](known-findings.md#f3-a-repeated-front-desk-request-creates-a-second-booking).
 
 ## Limits of the suite
 
