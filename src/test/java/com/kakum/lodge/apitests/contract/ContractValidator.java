@@ -2,11 +2,8 @@ package com.kakum.lodge.apitests.contract;
 
 import com.atlassian.oai.validator.OpenApiInteractionValidator;
 import com.atlassian.oai.validator.report.LevelResolverFactory;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import com.kakum.lodge.apitests.config.ConfigFile;
+import com.kakum.lodge.apitests.support.ClasspathFile;
 
 /**
  * Checks requests and responses against the pinned copy of the API contract.
@@ -16,7 +13,7 @@ import java.nio.charset.StandardCharsets;
  */
 public final class ContractValidator {
 
-    private static final String PINNED_CONTRACT = "/openapi.json";
+    private static final String FILE_KEY = "contract.file";
 
     private ContractValidator() {
     }
@@ -30,14 +27,6 @@ public final class ContractValidator {
     }
 
     static String pinnedContract() {
-        try (InputStream contract =
-                ContractValidator.class.getResourceAsStream(PINNED_CONTRACT)) {
-            if (contract == null) {
-                throw new FileNotFoundException(PINNED_CONTRACT + " is not on the classpath");
-            }
-            return new String(contract.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read the pinned API contract", e);
-        }
+        return ClasspathFile.read(ConfigFile.load().required(FILE_KEY));
     }
 }
