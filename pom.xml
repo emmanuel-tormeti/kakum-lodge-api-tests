@@ -17,7 +17,6 @@
         <rest-assured.version>7.0.1</rest-assured.version>
         <openapi-validator.version>3.0.0</openapi-validator.version>
         <allure.version>3.2.0</allure.version>
-        <aspectj.version>1.9.27</aspectj.version>
         <!-- The version the OpenAPI validator is built with -->
         <jackson.version>2.21.3</jackson.version>
         <slf4j.version>2.0.20</slf4j.version>
@@ -160,20 +159,8 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
-                    <!-- Allure reads @Step and @Attachment through the AspectJ weaver -->
-                    <argLine>
-                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
-                    </argLine>
                     <failIfNoTests>true</failIfNoTests>
                 </configuration>
-                <!-- Makes Maven download the jar that argLine points to -->
-                <dependencies>
-                    <dependency>
-                        <groupId>org.aspectj</groupId>
-                        <artifactId>aspectjweaver</artifactId>
-                        <version>${aspectj.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
         </plugins>
     </build>
