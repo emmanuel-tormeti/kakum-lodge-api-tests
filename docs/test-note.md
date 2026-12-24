@@ -32,6 +32,6 @@ Every retry and overlap test was shown to fail, first with a wrong input and the
 ## Limits of the suite
 
 - **Timing:** the two simultaneous tests send one pair of requests per run, so a rare timing fault could be missed.
-- **The API version is pinned by a tag.** CI uses the tag `lab-baseline`, because the secret scan mistook the full commit id for a key. A tag can be moved, so this is weaker than a commit id.
+- **The API version is pinned by a tag.** When CI builds the API itself, it uses the tag `lab-baseline`, because the secret scan mistook the full commit id for a key. A tag can be moved, so this is weaker than a commit id.
 - **The report contacts Google Analytics when it is opened.** Allure 3.34.1 does this and has no working setting to stop it. It sends the Allure version, a report id and the report type.
 - **Not tested:** see section 14 of the [test plan](test-plan.md).
