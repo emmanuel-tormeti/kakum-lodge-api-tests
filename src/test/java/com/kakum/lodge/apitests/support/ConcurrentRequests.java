@@ -11,14 +11,14 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-public final class Simultaneously {
+public final class ConcurrentRequests {
 
     private static final String TIMEOUT_KEY = "concurrent.timeout.seconds";
 
-    private Simultaneously() {
+    private ConcurrentRequests() {
     }
 
-    public static List<Response> send(Callable<Response> first, Callable<Response> second)
+    public static List<Response> sendBoth(Callable<Response> first, Callable<Response> second)
             throws Exception {
         long timeout = Long.parseLong(ConfigFile.load().required(TIMEOUT_KEY));
         CyclicBarrier bothReady = new CyclicBarrier(2);

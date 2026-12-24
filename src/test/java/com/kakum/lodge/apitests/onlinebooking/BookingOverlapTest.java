@@ -6,10 +6,10 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.kakum.lodge.apitests.client.LodgeApi;
+import com.kakum.lodge.apitests.support.ConcurrentRequests;
 import com.kakum.lodge.apitests.support.CreatedBooking;
 import com.kakum.lodge.apitests.support.LodgeData;
 import com.kakum.lodge.apitests.support.RequestBodies;
-import com.kakum.lodge.apitests.support.Simultaneously;
 import io.restassured.response.Response;
 import java.util.Comparator;
 import java.util.List;
@@ -82,7 +82,7 @@ class BookingOverlapTest {
     void simultaneousOverlappingRequestsLetOnlyOneThrough() throws Exception {
         long cabinId = data.newCabin();
 
-        List<Response> byStatus = Simultaneously.send(
+        List<Response> byStatus = ConcurrentRequests.sendBoth(
                         () -> book(cabinId, CHECK_IN, CHECK_OUT),
                         () -> book(cabinId, CHECK_IN, CHECK_OUT))
                 .stream()

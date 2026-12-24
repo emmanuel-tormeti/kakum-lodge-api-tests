@@ -25,7 +25,7 @@ class ErrorBodiesTest {
 
     @Test
     void apiErrorNamingAFieldNeedsThatField() {
-        ResponseSpecification namesGuests = ErrorBodies.apiErrorNaming(400, "guests");
+        ResponseSpecification namesGuests = ErrorBodies.apiErrorNamingField(400, "guests");
 
         assertAccepts(namesGuests, NAMING_GUESTS);
         assertRejects(namesGuests, WITHOUT_FIELDS);

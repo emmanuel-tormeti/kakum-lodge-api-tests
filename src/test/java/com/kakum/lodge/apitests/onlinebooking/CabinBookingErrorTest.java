@@ -1,6 +1,6 @@
 package com.kakum.lodge.apitests.onlinebooking;
 
-import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNaming;
+import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNamingField;
 import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorWithoutFields;
 import static com.kakum.lodge.apitests.support.ErrorBodies.springError;
 
@@ -32,7 +32,7 @@ class CabinBookingErrorTest {
         ObjectNode booking = RequestBodies.onlineBooking();
         booking.remove(field);
 
-        book(booking).then().spec(apiErrorNaming(400, field));
+        book(booking).then().spec(apiErrorNamingField(400, field));
     }
 
     @ParameterizedTest(name = WITH_VALUE)
@@ -40,14 +40,14 @@ class CabinBookingErrorTest {
     @DisplayName("ONB-TP-003 An empty guest detail is refused")
     void emptyGuestDetailIsRefused(String field) {
         book(RequestBodies.onlineBooking().put(field, ""))
-                .then().spec(apiErrorNaming(400, field));
+                .then().spec(apiErrorNamingField(400, field));
     }
 
     @Test
     @DisplayName("ONB-TP-004 A booking for no guests is refused")
     void zeroGuestsAreRefused() {
         book(RequestBodies.onlineBooking().put("guests", 0))
-                .then().spec(apiErrorNaming(400, "guests"));
+                .then().spec(apiErrorNamingField(400, "guests"));
     }
 
     @Test
@@ -63,7 +63,7 @@ class CabinBookingErrorTest {
     @DisplayName("ONB-TP-006 More guests than the cabin sleeps are refused")
     void tooManyGuestsAreRefused() {
         book(RequestBodies.onlineBooking().put("guests", 3))
-                .then().spec(apiErrorNaming(400, "guests"));
+                .then().spec(apiErrorNamingField(400, "guests"));
     }
 
     @ParameterizedTest(name = WITH_VALUE)
@@ -71,14 +71,14 @@ class CabinBookingErrorTest {
     @DisplayName("ONB-TP-007 A check-out that is not after check-in on 2030-03-10 is refused")
     void checkOutNotAfterCheckInIsRefused(String checkOut) {
         book(RequestBodies.onlineBooking("2030-03-10", checkOut))
-                .then().spec(apiErrorNaming(400, "checkOut"));
+                .then().spec(apiErrorNamingField(400, "checkOut"));
     }
 
     @Test
     @DisplayName("ONB-TP-008 A missing Idempotency-Key is refused")
     void missingKeyIsRefused() {
         api.bookOnlineWithoutKey(data.newCabin(), RequestBodies.onlineBooking())
-                .then().spec(apiErrorNaming(400, LodgeApi.IDEMPOTENCY_KEY));
+                .then().spec(apiErrorNamingField(400, LodgeApi.IDEMPOTENCY_KEY));
     }
 
     @ParameterizedTest(name = WITH_VALUE)
@@ -86,7 +86,7 @@ class CabinBookingErrorTest {
     @DisplayName("ONB-TP-008 An Idempotency-Key that is not a UUID is refused")
     void unusableKeyIsRefused(String key) {
         api.bookOnline(data.newCabin(), RequestBodies.onlineBooking(), key)
-                .then().spec(apiErrorNaming(400, LodgeApi.IDEMPOTENCY_KEY));
+                .then().spec(apiErrorNamingField(400, LodgeApi.IDEMPOTENCY_KEY));
     }
 
     @Test

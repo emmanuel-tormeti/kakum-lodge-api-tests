@@ -11,10 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.kakum.lodge.apitests.client.LodgeApi;
+import com.kakum.lodge.apitests.support.ConcurrentRequests;
 import com.kakum.lodge.apitests.support.CreatedBooking;
 import com.kakum.lodge.apitests.support.LodgeData;
 import com.kakum.lodge.apitests.support.RequestBodies;
-import com.kakum.lodge.apitests.support.Simultaneously;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.util.List;
@@ -100,7 +100,7 @@ class BookingRetryTest {
     void simultaneousCopiesOfOneRequestCreateOneBooking() throws Exception {
         long cabinId = data.newCabin();
 
-        List<Response> answers = Simultaneously.send(
+        List<Response> answers = ConcurrentRequests.sendBoth(
                 () -> api.bookOnline(cabinId, booking, key),
                 () -> api.bookOnline(cabinId, booking, key));
 

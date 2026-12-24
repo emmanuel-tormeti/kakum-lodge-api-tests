@@ -1,6 +1,6 @@
 package com.kakum.lodge.apitests.availability;
 
-import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNaming;
+import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNamingField;
 import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorWithoutFields;
 import static com.kakum.lodge.apitests.support.ErrorBodies.springError;
 import static org.hamcrest.Matchers.contains;
@@ -85,8 +85,8 @@ class AvailabilityTest {
     @DisplayName("AVL-TP-004 Both missing dates are named")
     void bothMissingDatesAreNamed() {
         invalidApi.availability(cabinWithOneBooking(), Map.of()).then()
-                .spec(apiErrorNaming(400, "checkIn"))
-                .spec(apiErrorNaming(400, "checkOut"));
+                .spec(apiErrorNamingField(400, "checkIn"))
+                .spec(apiErrorNamingField(400, "checkOut"));
     }
 
     @ParameterizedTest(name = "{displayName}: {0}")
@@ -94,21 +94,21 @@ class AvailabilityTest {
     @DisplayName("AVL-TP-005 One missing date is named")
     void oneMissingDateIsNamed(String missing, String sent, String date) {
         invalidApi.availability(cabinWithOneBooking(), Map.of(sent, date))
-                .then().spec(apiErrorNaming(400, missing));
+                .then().spec(apiErrorNamingField(400, missing));
     }
 
     @Test
     @DisplayName("AVL-TP-006 An unreadable check-in is refused")
     void unreadableCheckInIsRefused() {
         invalidApi.availability(cabinWithOneBooking(), dates("xx", BOOKED_UNTIL))
-                .then().spec(apiErrorNaming(400, "checkIn"));
+                .then().spec(apiErrorNamingField(400, "checkIn"));
     }
 
     @Test
     @DisplayName("AVL-TP-007 A check-out equal to check-in is refused")
     void checkOutEqualToCheckInIsRefused() {
         invalidApi.availability(cabinWithOneBooking(), dates(BOOKED_FROM, BOOKED_FROM))
-                .then().spec(apiErrorNaming(400, "checkOut"));
+                .then().spec(apiErrorNamingField(400, "checkOut"));
     }
 
     @Test

@@ -15,7 +15,7 @@ public final class ErrorBodies {
     private ErrorBodies() {
     }
 
-    public static ResponseSpecification apiErrorNaming(int status, String field) {
+    public static ResponseSpecification apiErrorNamingField(int status, String field) {
         return apiError(status).expectBody("fields", hasKey(field)).build();
     }
 

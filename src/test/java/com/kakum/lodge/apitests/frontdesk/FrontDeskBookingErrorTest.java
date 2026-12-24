@@ -1,6 +1,6 @@
 package com.kakum.lodge.apitests.frontdesk;
 
-import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNaming;
+import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNamingField;
 import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorWithoutFields;
 import static com.kakum.lodge.apitests.support.ErrorBodies.springError;
 
@@ -38,20 +38,21 @@ class FrontDeskBookingErrorTest {
     @ValueSource(strings = {"cabinId", "checkIn", "checkOut"})
     @DisplayName("FDB-TP-006 A booking with a missing field is refused")
     void bookingWithAMissingFieldIsRefused(String field) {
-        api.bookAtFrontDesk(bookingWithout(field)).then().spec(apiErrorNaming(400, field));
+        api.bookAtFrontDesk(bookingWithout(field)).then().spec(apiErrorNamingField(400, field));
     }
 
     @ParameterizedTest(name = WITH_VALUE)
     @ValueSource(strings = {"guestName", "phone"})
     @DisplayName("FDB-TP-007 A booking with an empty guest detail is refused")
     void bookingWithAnEmptyGuestDetailIsRefused(String field) {
-        api.bookAtFrontDesk(booking().put(field, "")).then().spec(apiErrorNaming(400, field));
+        api.bookAtFrontDesk(booking().put(field, "")).then().spec(apiErrorNamingField(400, field));
     }
 
     @Test
     @DisplayName("FDB-TP-008 A booking for no guests is refused")
     void bookingForNoGuestsIsRefused() {
-        api.bookAtFrontDesk(booking().put("guests", 0)).then().spec(apiErrorNaming(400, "guests"));
+        api.bookAtFrontDesk(booking().put("guests", 0))
+                .then().spec(apiErrorNamingField(400, "guests"));
     }
 
     @Test
@@ -103,20 +104,21 @@ class FrontDeskBookingErrorTest {
     @ValueSource(strings = {"cabinId", "checkIn", "checkOut"})
     @DisplayName("FDB-TP-018 A change with a missing field is refused")
     void changeWithAMissingFieldIsRefused(String field) {
-        changeOwnBooking(bookingWithout(field)).then().spec(apiErrorNaming(400, field));
+        changeOwnBooking(bookingWithout(field)).then().spec(apiErrorNamingField(400, field));
     }
 
     @ParameterizedTest(name = WITH_VALUE)
     @ValueSource(strings = {"guestName", "phone"})
     @DisplayName("FDB-TP-018 A change with an empty guest detail is refused")
     void changeWithAnEmptyGuestDetailIsRefused(String field) {
-        changeOwnBooking(booking().put(field, "")).then().spec(apiErrorNaming(400, field));
+        changeOwnBooking(booking().put(field, "")).then().spec(apiErrorNamingField(400, field));
     }
 
     @Test
     @DisplayName("FDB-TP-018 A change to no guests is refused")
     void changeToNoGuestsIsRefused() {
-        changeOwnBooking(booking().put("guests", 0)).then().spec(apiErrorNaming(400, "guests"));
+        changeOwnBooking(booking().put("guests", 0))
+                .then().spec(apiErrorNamingField(400, "guests"));
     }
 
     @Test

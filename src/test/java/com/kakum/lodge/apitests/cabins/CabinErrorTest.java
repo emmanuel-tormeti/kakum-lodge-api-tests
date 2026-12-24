@@ -1,6 +1,6 @@
 package com.kakum.lodge.apitests.cabins;
 
-import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNaming;
+import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorNamingField;
 import static com.kakum.lodge.apitests.support.ErrorBodies.apiErrorWithoutFields;
 import static com.kakum.lodge.apitests.support.ErrorBodies.springError;
 
@@ -29,20 +29,22 @@ class CabinErrorTest {
     @Test
     @DisplayName("CAB-TP-005 A cabin without a name is refused")
     void cabinWithoutANameIsRefused() {
-        create(cabinWithout("name")).then().spec(apiErrorNaming(400, "name"));
+        create(cabinWithout("name")).then().spec(apiErrorNamingField(400, "name"));
     }
 
     @ParameterizedTest(name = "{displayName}: {0}")
     @ValueSource(strings = {"", " "})
     @DisplayName("CAB-TP-005 A cabin with a blank name is refused")
     void cabinWithABlankNameIsRefused(String name) {
-        create(RequestBodies.cabin().put("name", name)).then().spec(apiErrorNaming(400, "name"));
+        create(RequestBodies.cabin().put("name", name))
+                .then().spec(apiErrorNamingField(400, "name"));
     }
 
     @Test
     @DisplayName("CAB-TP-006 A cabin that sleeps nobody is refused")
     void cabinThatSleepsNobodyIsRefused() {
-        create(RequestBodies.cabin().put("sleeps", 0)).then().spec(apiErrorNaming(400, "sleeps"));
+        create(RequestBodies.cabin().put("sleeps", 0))
+                .then().spec(apiErrorNamingField(400, "sleeps"));
     }
 
     @Test
@@ -54,14 +56,14 @@ class CabinErrorTest {
     @Test
     @DisplayName("CAB-TP-008 A cabin without a nightly rate is refused")
     void cabinWithoutANightlyRateIsRefused() {
-        create(cabinWithout("nightlyRate")).then().spec(apiErrorNaming(400, "nightlyRate"));
+        create(cabinWithout("nightlyRate")).then().spec(apiErrorNamingField(400, "nightlyRate"));
     }
 
     @Test
     @DisplayName("CAB-TP-008 A cabin with a nightly rate of -1 is refused")
     void cabinWithANegativeNightlyRateIsRefused() {
         create(RequestBodies.cabin().put("nightlyRate", -1))
-                .then().spec(apiErrorNaming(400, "nightlyRate"));
+                .then().spec(apiErrorNamingField(400, "nightlyRate"));
     }
 
     @Test
@@ -86,7 +88,7 @@ class CabinErrorTest {
     @DisplayName("CAB-TP-014 A change to an empty name is refused")
     void changeToAnEmptyNameIsRefused() {
         api.changeCabin(data.newCabin(), RequestBodies.cabin().put("name", ""))
-                .then().spec(apiErrorNaming(400, "name"));
+                .then().spec(apiErrorNamingField(400, "name"));
     }
 
     @Test
