@@ -1,0 +1,30 @@
+package com.kakum.lodge.apitests;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.notNullValue;
+
+import com.kakum.lodge.apitests.config.BaseUrl;
+import io.qameta.allure.restassured.AllureRestAssured;
+import io.restassured.http.ContentType;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+@DisplayName("Smoke test")
+class SmokeTest {
+
+    @Test
+    @DisplayName("The API lists its cabins")
+    void listsTheCabins() {
+        given()
+                .baseUri(BaseUrl.resolve())
+                .filter(new AllureRestAssured())
+        .when()
+                .get("/api/cabins")
+        .then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("id", everyItem(notNullValue()))
+                .body("name", everyItem(notNullValue()));
+    }
+}
