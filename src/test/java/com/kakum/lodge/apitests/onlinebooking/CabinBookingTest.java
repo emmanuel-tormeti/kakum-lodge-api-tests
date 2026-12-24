@@ -1,6 +1,5 @@
 package com.kakum.lodge.apitests.onlinebooking;
 
-import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -9,7 +8,7 @@ import com.kakum.lodge.apitests.client.LodgeApi;
 import com.kakum.lodge.apitests.support.CreatedBooking;
 import com.kakum.lodge.apitests.support.LodgeData;
 import com.kakum.lodge.apitests.support.RequestBodies;
-import io.restassured.http.ContentType;
+import com.kakum.lodge.apitests.support.SentValues;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.DisplayName;
@@ -36,18 +35,8 @@ class CabinBookingTest {
         CreatedBooking.idOf(created);
         created.then().header(LodgeApi.IDEMPOTENT_REPLAYED, nullValue());
         assertEquals(THREE_NIGHTS_AT_100, created.jsonPath().getDouble("totalPrice"));
-        assertHoldsTheBooking(created, cabinId, booking);
-        assertHoldsTheBooking(api.getCreated(created), cabinId, booking);
-    }
-
-    private static void assertHoldsTheBooking(Response response, long cabinId, ObjectNode sent) {
-        response.then()
-                .contentType(ContentType.JSON)
-                .body("checkIn", equalTo(sent.get("checkIn").textValue()))
-                .body("checkOut", equalTo(sent.get("checkOut").textValue()))
-                .body("guests", equalTo(sent.get("guests").intValue()))
-                .body("guestName", equalTo(sent.get("guestName").textValue()))
-                .body("phone", equalTo(sent.get("phone").textValue()));
-        assertEquals(cabinId, response.jsonPath().getLong("cabinId"));
+        assertEquals(cabinId, created.jsonPath().getLong("cabinId"));
+        SentValues.assertReturned(booking, created);
+        SentValues.assertReturned(booking, api.getCreated(created));
     }
 }
