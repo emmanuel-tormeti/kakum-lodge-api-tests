@@ -45,7 +45,8 @@ class KnownFindingsTest {
         long onlineId = CreatedBooking.idOf(api.bookOnline(
                 cabinId, RequestBodies.onlineBooking(), LodgeData.newKey()));
 
-        long overlappingId = book(RequestBodies.frontDeskBooking(cabinId));
+        long overlappingId = book(RequestBodies.frontDeskBooking(cabinId)
+                .put("guestName", "Other Guest"));
 
         assertThat(data.bookingIdsIn(cabinId), containsInAnyOrder(onlineId, overlappingId));
     }
