@@ -20,11 +20,11 @@ public final class RequestBodies {
     }
 
     public static ObjectNode frontDeskBooking(long cabinId) {
-        return read("front-desk-booking.json").put("cabinId", cabinId);
+        return read("booking.json").put("cabinId", cabinId);
     }
 
     public static ObjectNode onlineBooking() {
-        return read("online-booking.json");
+        return read("booking.json");
     }
 
     public static ObjectNode onlineBooking(String checkIn, String checkOut) {
