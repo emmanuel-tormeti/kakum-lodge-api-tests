@@ -75,7 +75,7 @@ Exact versions are pinned in `pom.xml` and `.mvn/wrapper/maven-wrapper.propertie
 | Scenario tests | `src/test` |
 | Suite Docker image | `Dockerfile` |
 | CI workflow | `.github/workflows/api-tests.yml` |
-| Allure HTML report | GitHub Pages for the latest run on `main`, and an artifact of each CI run |
+| Allure HTML report | [Published by CI](../README.md#results-in-github-actions) |
 | Sample Allure report | `docs/sample-report/index.html` |
 | Postman collection | `postman/kakum-lodge.postman_collection.json` |
 | Known findings | `docs/known-findings.md` |
@@ -98,12 +98,11 @@ Exact versions are pinned in `pom.xml` and `.mvn/wrapper/maven-wrapper.propertie
 - The application must not be changed to make a test pass.
 - The API keeps its data in memory. A restart loses everything and returns it to the seeded data.
 - The API has no way to delete history or keys, so each run leaves some behind until a restart.
-- The deployed API depends on a free Railway trial. It may be asleep, restart at any time, or stop when the trial ends.
 - Behind a proxy, the host in a `Location` header can differ from `BASE_URL`.
 
 ## 7. Entry and exit criteria
 
-Run the commands from the root of this repository. The two checks marked *local API only* also need `kakum-lodge-api` cloned beside it. They look at that clone, so they say nothing about the deployed API. For the deployed API, add `-DBASE_URL` to the `./mvnw clean test` commands (section 9.3).
+Run the commands from the root of this repository. The two checks marked *local API only* look at `kakum-lodge-api`, cloned beside it, so they say nothing about the deployed API. To check the deployed API, [set its address](../README.md#test-another-api) in the `./mvnw clean test` commands.
 
 | Entry criterion | Check |
 |---|---|
@@ -114,7 +113,7 @@ Run the commands from the root of this repository. The two checks marked *local 
 
 | Exit criterion | Check |
 |---|---|
-| No test fails except F1 and F4 | After `./mvnw clean test`, `grep -lE '<(failure\|error) ' target/surefire-reports/TEST-*.xml` prints only the file of `KnownFindingsTest`, and the last `Tests run` line shows `Failures: 2, Errors: 1` |
+| No test fails except F1 and F4 | After `./mvnw clean test`, `grep -lE '<(failure\|error) ' target/surefire-reports/TEST-*.xml` prints only the file of `KnownFindingsTest`, and the last `Tests run` line matches the [expected count](../README.md#run-it) |
 | No test was skipped | After that run, `grep -L 'skipped="0"' target/surefire-reports/TEST-*.xml` prints nothing |
 | The two main promises are proved | `./mvnw clean test -Dtest='BookingRetryTest,BookingOverlapTest'` ends in `BUILD SUCCESS` |
 | Every scenario in sections 11 and 12 has a passing test | Yes or no |
@@ -122,7 +121,7 @@ Run the commands from the root of this repository. The two checks marked *local 
 | The CI summary for the latest commit says "Nothing else failed", and the report is attached | Yes or no |
 | The manager has been told about F1 and F4 | Yes or no |
 
-These criteria say when testing is finished, not that the API is ready to release. **While F1 or F4 fails, the CI run is red and the API does not meet the brief.** `./mvnw clean test` ends in `BUILD SUCCESS` only once both are fixed.
+These criteria say when testing is finished, not that the API is ready to release. **While F1 or F4 fails, the CI run is red and the API does not meet the brief.**
 
 ## 8. Risks
 
@@ -135,73 +134,21 @@ Highest priority first. Likelihood and impact are the author's judgement.
 | A failure is hidden by disabling its test | Project | Medium | High | No test is skipped or allowed to fail; the summary shows the skipped count |
 | A retry creates a second online booking | Product | Medium | High | RTY-TP-001 to RTY-TP-006 |
 | An existing endpoint stops following its contract | Product | Medium | High | All CAB-TP and FDB-TP scenarios; F4 for the history |
-| The deployed API is not the version under test | Project | Medium | High | Clear the `BASE_URL` repository variable, so CI builds the tag `lab-baseline` itself |
+| The deployed API is not the version under test | Project | Medium | High | [Make CI build the pinned version](../README.md#results-in-github-actions) |
 | An overlapping online booking is accepted | Product | Low | High | OVL-TP-001 to OVL-TP-005 |
-| The deployed API is asleep, restarts during a run, or stops when the Railway trial ends | Project | High | Medium | CI waits up to about 5 minutes for it to answer; run again after a restart; clear `BASE_URL` if it is gone |
+| The deployed API is not available, or restarts during a run | Project | High | Medium | Run again once it answers. If it is gone, [make CI build the pinned version](../README.md#results-in-github-actions) |
 | A wrong price is charged or recorded | Product | Medium | Medium | ONB-TP-001, HIS-TP-001, HIS-TP-002 |
 | A cabin is booked for more guests than it sleeps | Product | Medium | Medium | ONB-TP-006; F2 for the front desk |
 | RTY-TP-005 or OVL-TP-005 passes without the requests truly colliding | Project | Medium | Medium | RTY-TP-001, RTY-TP-002 and OVL-TP-001 prove the rules without relying on timing |
 | Availability is wrong, or shows guest details | Product | Low | Medium | AVL-TP-001 to AVL-TP-003 |
 
-## 9. Setup and running
+## 9. Running and test data
 
-### 9.1 Prerequisites
+To set up and run the suite, see [Run it](../README.md#run-it) in the README.
 
-- JDK 21 or later, with `JAVA_HOME` set
-- Docker
-- Git, curl and `uuidgen` (Ubuntu package `uuid-runtime`)
-- Port 8080 free
+### 9.1 Run a scenario by hand
 
-Maven does not need to be installed: `./mvnw` downloads the pinned version. On Windows, use `mvnw.cmd` instead.
-
-### 9.2 Start the API
-
-```bash
-git clone https://github.com/emmanuel-tormeti/kakum-lodge-api.git
-cd kakum-lodge-api
-git checkout 4ed2c80
-docker build -t kakum-lodge-api .
-docker run --rm -d --name kakum-lodge-api -p 8080:8080 kakum-lodge-api
-curl http://localhost:8080/api/cabins
-```
-
-The API is ready when the last command returns a JSON list of cabins. Repeat it if the connection is refused while the API starts. To reset the data, run `docker stop kakum-lodge-api`, then the same `docker run` command.
-
-### 9.3 Run the suite
-
-From the root of this repository:
-
-```bash
-./mvnw clean test
-```
-
-Any failed test gives `BUILD FAILURE` and a non-zero exit code. **Today that is the expected result**, with this last count:
-
-```text
-Tests run: 137, Failures: 2, Errors: 1, Skipped: 0
-```
-
-The two failures are F1 and the error is F4 (section 13). Any other failure is new.
-
-To run one class, or to use another address:
-
-```bash
-./mvnw clean test -Dtest=SmokeTest
-./mvnw clean test -DBASE_URL=http://localhost:9090
-BASE_URL=http://localhost:9090 ./mvnw clean test
-```
-
-The address is taken from the `BASE_URL` system property, then the `BASE_URL` environment variable, then `http://localhost:8080`. A blank value counts as not set.
-
-Results are written to `target/allure-results` and `target/surefire-reports`.
-
-The suite also runs from its own Docker image, which is how GitHub Actions runs it. CI currently tests the deployed API, because the repository variable `BASE_URL` is set to its address. Clearing that variable makes CI build and start the API itself from the tag `lab-baseline`, which is on commit `4ed2c80`.
-
-The [README](../README.md#run-it) gives the deployed address and the command to run against it.
-
-### 9.4 Run a scenario by hand
-
-Use these requests as the starting point for every scenario, changing only what the scenario names.
+You need the API running, and `uuidgen` (Ubuntu package `uuid-runtime`) to make the keys. Use these requests as the starting point for every scenario, changing only what the scenario names.
 
 **1. Create a cabin** and note the `id` in the response:
 
@@ -236,7 +183,7 @@ curl -i -X DELETE http://localhost:8080/api/bookings/BOOKING_ID
 curl -i -X DELETE http://localhost:8080/api/cabins/CABIN_ID
 ```
 
-### 9.5 Test data rules
+### 9.2 Test data rules
 
 - Each test creates its own cabin and uses a new `Idempotency-Key`. No test depends on another or on their order.
 - Never change or delete the seeded cabins 1 to 3 or bookings 1 and 2.
@@ -266,7 +213,7 @@ Where a scenario lists a field after **A**, `fields` must contain that key. "Emp
 
 ## 11. Scenarios
 
-In every table, *valid body* means the matching body from section 9.4. *Malformed JSON* means the body `{`. *Bad id* means `abc`.
+In every table, *valid body* means the matching body from section 9.1. *Malformed JSON* means the body `{`. *Bad id* means `abc`.
 
 ### 11.1 Cabins
 
@@ -468,7 +415,7 @@ F1 to F3 come from `BookingService`, which only checks that the cabin exists and
 
 **How a failure reaches them:**
 
-1. A failed test turns the CI run red. The results and report are still attached, and the report is still published. Because of F1 and F4 the run is red today, so read the job summary: it lists the expected failures and says separately whether anything else failed.
+1. A failed test turns the CI run red. F1 and F4 keep it red today, so read [the job summary](../README.md#results-in-github-actions) to see whether anything else failed.
 2. GitHub notifies the person whose push started the run, depending on their notification settings.
 3. If anything else failed, that person follows section 16 and raises a defect with the API developers.
 4. That person tells the manager if a booking can be duplicated or overlapped. The manager gets no automatic message, but can read the report on GitHub Pages without a GitHub login.

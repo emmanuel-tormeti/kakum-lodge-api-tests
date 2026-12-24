@@ -8,9 +8,15 @@ Automated tests for the [Kakum Lodge booking API](https://github.com/emmanuel-to
 
 ## Run it
 
-You need JDK 21 or later, Docker, Git, and port 8080 free. Maven is downloaded for you.
+You need:
 
-**1. Start the API:**
+- JDK 21 or later, with `JAVA_HOME` set
+- Docker, Git and curl
+- port 8080 free
+
+Maven is downloaded for you. On Windows, use `mvnw.cmd` instead of `./mvnw`.
+
+**1. Start the API** from the folder that contains this repository. The tag `lab-baseline` is on commit `4ed2c80`, the version under test:
 
 ```bash
 git clone --branch lab-baseline https://github.com/emmanuel-tormeti/kakum-lodge-api.git
@@ -19,7 +25,7 @@ docker run --rm -d --name kakum-lodge-api -p 8080:8080 kakum-lodge-api
 curl http://localhost:8080/api/cabins
 ```
 
-The API is ready when the last command returns a list of cabins.
+The API is ready when the last command returns a list of cabins. Repeat it if the connection is refused. To reset the data, run `docker stop kakum-lodge-api`, then the same `docker run` command.
 
 **2. Run the suite** from the root of this repository:
 
@@ -35,11 +41,24 @@ Tests run: 137, Failures: 2, Errors: 1, Skipped: 0
 
 The two failures are F1 and the error is F4. Any other failure is new: follow [When a test fails](docs/test-plan.md#16-when-a-test-fails).
 
-To test another address:
+Results are written to `target/allure-results` and `target/surefire-reports`.
+
+### Run one test class
+
+```bash
+./mvnw clean test -Dtest=SmokeTest
+```
+
+### Test another API
+
+Set `BASE_URL` as a system property or an environment variable:
 
 ```bash
 ./mvnw clean test -DBASE_URL=http://localhost:9090
+BASE_URL=http://localhost:9090 ./mvnw clean test
 ```
+
+The system property is used first, then the environment variable, then `http://localhost:8080`. A blank value counts as not set.
 
 To test the deployed API, which needs no Docker or local API:
 
@@ -49,7 +68,9 @@ To test the deployed API, which needs no Docker or local API:
 
 Expect the same count. The deployed API runs on a free Railway trial, so it may be asleep, restart during a run, or stop when the trial ends. If many tests fail, open `/api/cabins` at that address, wait for the list of cabins, then run the suite again.
 
-To run the suite in Docker, on Linux:
+### Run the suite in Docker
+
+On Linux:
 
 ```bash
 docker build -t kakum-lodge-api-tests .
@@ -70,14 +91,14 @@ Three checks fail until F1 and F4 are fixed.
 
 ## Results in GitHub Actions
 
-The suite runs on every push. A failed test fails the run, and the results are published either way:
+The suite runs on every push, from its Docker image. A failed test fails the run, and the results are published either way:
 
 - **Job summary:** the expected failures, and whether anything else failed.
 - **HTML report:** an artifact of every run. The latest run on `main` is also on [GitHub Pages](https://emmanuel-tormeti.github.io/kakum-lodge-api-tests/).
 
 A [sample report](docs/sample-report/index.html) from one run is kept here. Download it and open it in a browser.
 
-CI currently tests the deployed API, because the repository variable `BASE_URL` holds its address. Clear that variable to make CI build and start the API itself from the tag `lab-baseline`, for example if the deployed API is no longer available.
+CI currently tests the deployed API, because the repository variable `BASE_URL` holds its address. CI waits up to about 5 minutes for the API to answer. Clear the variable to make CI build and start the API itself from the tag `lab-baseline`, for example if the deployed API is no longer available.
 
 ## Documents
 
