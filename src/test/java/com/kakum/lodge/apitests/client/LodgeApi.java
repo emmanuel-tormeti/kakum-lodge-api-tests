@@ -27,6 +27,7 @@ public final class LodgeApi {
     private static final String CABIN_BOOKINGS = CABINS + "/{cabinId}/bookings";
     private static final String BOOKINGS = "/api/bookings";
     private static final String BOOKING = BOOKINGS + "/{id}";
+    private static final String BOOKING_HISTORY = "/api/booking-history/{bookingId}";
 
     private static final OpenApiInteractionValidator CONTRACT = ContractValidator.create();
 
@@ -76,6 +77,10 @@ public final class LodgeApi {
 
     public Response deleteBooking(Object id) {
         return request().delete(BOOKING, id);
+    }
+
+    public Response historyOf(Object bookingId) {
+        return request().get(BOOKING_HISTORY, bookingId);
     }
 
     public Response getCreated(Response created) {
