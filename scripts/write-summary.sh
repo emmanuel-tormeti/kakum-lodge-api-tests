@@ -16,9 +16,9 @@ tests="$(total tests)"
 failed="$(($(total failures) + $(total errors)))"
 
 if [ "$tests" -gt 0 ] && [ "$failed" -eq 0 ]; then
-  verdict="✅ Passed"
+  verdict="Passed"
 else
-  verdict="❌ Failed"
+  verdict="Failed"
 fi
 
 cat <<SUMMARY
