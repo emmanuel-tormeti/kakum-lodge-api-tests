@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class SmokeTest {
 
     @Test
-    @DisplayName("The API lists its cabins as the contract says")
+    @DisplayName("CAB-TP-001 The API lists its cabins as the contract says")
     void listsTheCabins() {
         given()
                 .baseUri(BaseUrl.resolve())
