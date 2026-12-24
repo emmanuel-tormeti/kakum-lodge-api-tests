@@ -19,6 +19,8 @@ env:
   API_REQUEST_TIMEOUT_SECONDS: 10
   SUITE_CONTAINER: kakum-lodge-api-tests
   NETWORK: kakum-lodge
+  NODE_VERSION: 24.24.0
+  REPORT_FILE: kakum-lodge-test-report.html
 
 jobs:
   api-tests:
@@ -80,6 +82,33 @@ jobs:
           path: |
             target/allure-results
             target/surefire-reports
+          if-no-files-found: error
+
+      - name: Write the job summary
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        run: |
+          ./scripts/write-summary.sh target/surefire-reports \
+            "${BASE_URL:-$API_REPOSITORY at $API_REF}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Node
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Generate the Allure report
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        run: |
+          npm ci
+          npx allure generate target/allure-results
+          mv allure-report/index.html "$REPORT_FILE"
+
+      - name: Upload the report
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.REPORT_FILE }}
+          archive: false
           if-no-files-found: error
 
       - name: Show the API log
