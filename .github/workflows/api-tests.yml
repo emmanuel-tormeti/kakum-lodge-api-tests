@@ -21,11 +21,14 @@ env:
   NETWORK: kakum-lodge
   NODE_VERSION: 24.24.0
   REPORT_FILE: kakum-lodge-test-report.html
+  PAGE_DIRECTORY: _site
 
 jobs:
   api-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      page-upload: ${{ steps.page.outcome }}
     steps:
       - name: Check out the suite
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,6 +114,36 @@ jobs:
           archive: false
           if-no-files-found: error
 
+      - name: Prepare the report page
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        run: |
+          mkdir "$PAGE_DIRECTORY"
+          cp "$REPORT_FILE" "$PAGE_DIRECTORY/index.html"
+
+      - name: Upload the report page
+        id: page
+        if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ env.PAGE_DIRECTORY }}
+
       - name: Show the API log
         if: ${{ failure() && steps.api.outcome == 'success' }}
         run: docker logs "$API_CONTAINER"
+
+  publish-report:
+    needs: api-tests
+    # Without a status function here, GitHub would skip this job whenever a test fails.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.api-tests.outputs.page-upload == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
