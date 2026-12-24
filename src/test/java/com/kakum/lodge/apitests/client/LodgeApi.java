@@ -73,8 +73,16 @@ public final class LodgeApi {
         return requestWith(body).post(BOOKINGS);
     }
 
+    public Response allBookings() {
+        return request().get(BOOKINGS);
+    }
+
     public Response bookingsOf(Object cabinId) {
         return request().queryParam("cabinId", cabinId).get(BOOKINGS);
+    }
+
+    public Response getBooking(Object id) {
+        return request().get(BOOKING, id);
     }
 
     public Response changeBooking(Object id, Object body) {

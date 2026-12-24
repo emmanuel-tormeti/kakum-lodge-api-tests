@@ -3,6 +3,7 @@ package com.kakum.lodge.apitests.support;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.kakum.lodge.apitests.client.LodgeApi;
+import io.restassured.response.Response;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -28,6 +29,13 @@ public final class LodgeData implements AutoCloseable {
     public long unknownCabin() {
         long id = createCabin();
         deleteCabin(id);
+        return id;
+    }
+
+    public long unknownBooking() {
+        Response created = api.bookAtFrontDesk(RequestBodies.frontDeskBooking(newCabin()));
+        long id = CreatedBooking.idOf(created);
+        api.deleteBooking(id).then().statusCode(204);
         return id;
     }
 
