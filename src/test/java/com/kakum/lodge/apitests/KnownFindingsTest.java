@@ -16,16 +16,19 @@ import com.kakum.lodge.apitests.client.LodgeApi;
 import com.kakum.lodge.apitests.support.CreatedBooking;
 import com.kakum.lodge.apitests.support.LodgeData;
 import com.kakum.lodge.apitests.support.RequestBodies;
+import com.kakum.lodge.apitests.support.SentValues;
 import io.qameta.allure.Feature;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import java.util.List;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * These tests pass while a known problem exists. A failure means that the API has changed:
- * review the finding in section 13 of docs/test-plan.md, then update it with its test.
+ * F1 asserts the correct behaviour, so it fails until the API is fixed. The others assert today's
+ * behaviour, so a failure there means that the API has changed. See section 13 of
+ * docs/test-plan.md.
  */
 @Feature("Known findings")
 @DisplayName("Known findings")
@@ -39,35 +42,36 @@ class KnownFindingsTest {
     private final LodgeData data = new LodgeData();
 
     @Test
-    @DisplayName("F1 The front desk can book dates that are already booked")
-    void frontDeskCanBookDatesAlreadyBooked() {
+    @DisplayName("F1 The front desk cannot book dates that are already booked")
+    void frontDeskCannotBookDatesAlreadyBooked() {
         long cabinId = data.newCabin();
         long onlineId = CreatedBooking.idOf(api.bookOnline(
                 cabinId, RequestBodies.onlineBooking(), LodgeData.newKey()));
 
-        long overlappingId = book(RequestBodies.frontDeskBooking(cabinId)
+        Response overlapping = api.bookAtFrontDesk(RequestBodies.frontDeskBooking(cabinId)
                 .put("guestName", "Other Guest"));
 
-        assertThat(data.bookingIdsIn(cabinId), containsInAnyOrder(onlineId, overlappingId));
+        assertEquals(409, overlapping.statusCode(),
+                "POST /api/bookings must refuse dates that are already booked");
+        assertEquals(List.of(onlineId), data.bookingIdsIn(cabinId));
     }
 
     @Test
-    @DisplayName("F1 The front desk can move a booking onto dates that are already booked")
-    void frontDeskCanMoveABookingOntoBookedDates() {
+    @DisplayName("F1 The front desk cannot move a booking onto dates that are already booked")
+    void frontDeskCannotMoveABookingOntoBookedDates() {
         long cabinId = data.newCabin();
         ObjectNode booked = RequestBodies.frontDeskBooking(cabinId);
         book(booked);
-        long movedId = book(RequestBodies.frontDeskBooking(cabinId)
+        ObjectNode laterBooking = RequestBodies.frontDeskBooking(cabinId)
                 .put("checkIn", "2030-03-13")
-                .put("checkOut", "2030-03-15"));
+                .put("checkOut", "2030-03-15");
+        long laterId = book(laterBooking);
 
-        api.changeBooking(movedId, booked).then().statusCode(200);
+        Response moved = api.changeBooking(laterId, booked);
 
-        String checkIn = booked.get("checkIn").textValue();
-        String checkOut = booked.get("checkOut").textValue();
-        api.bookingsOf(cabinId).then()
-                .body("checkIn", contains(checkIn, checkIn))
-                .body("checkOut", contains(checkOut, checkOut));
+        assertEquals(409, moved.statusCode(),
+                "PUT /api/bookings/{id} must refuse dates that are already booked");
+        SentValues.assertReturned(laterBooking, api.getBooking(laterId));
     }
 
     @Test
