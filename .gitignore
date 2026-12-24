@@ -1,0 +1,14 @@
+# Maven
+target/
+
+# Allure CLI
+node_modules/
+allure-report/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Local configuration
+.env
