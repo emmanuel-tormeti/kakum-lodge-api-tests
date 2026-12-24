@@ -66,6 +66,8 @@ The suite runs on every push. A failed test fails the run, and the results are p
 - **Job summary:** the expected failures, and whether anything else failed.
 - **HTML report:** an artifact of every run. The latest run on `main` is also on [GitHub Pages](https://emmanuel-tormeti.github.io/kakum-lodge-api-tests/).
 
+A [sample report](docs/sample-report/index.html) from one run is kept here. Download it and open it in a browser.
+
 CI starts the API itself. To test a deployed API instead, set the repository variable `BASE_URL`.
 
 ## Documents
