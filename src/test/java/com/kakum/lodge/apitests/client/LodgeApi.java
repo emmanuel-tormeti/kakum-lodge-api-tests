@@ -47,6 +47,10 @@ public final class LodgeApi {
         return new LodgeApi(new ResponseContractFilter(CONTRACT));
     }
 
+    public static LodgeApi withoutContractCheck() {
+        return new LodgeApi((request, expected, context) -> context.next(request, expected));
+    }
+
     public Response allCabins() {
         return request().get(CABINS);
     }
