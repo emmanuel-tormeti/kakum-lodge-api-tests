@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Online booking")
 class CabinBookingTest {
 
-    private static final double THREE_NIGHTS_AT_100 = 300;
+    private static final int NIGHTS = 3;
+    private static final double ROUNDING = 0.001;
 
     private final LodgeApi api = LodgeApi.forValidRequests();
 
@@ -29,12 +30,13 @@ class CabinBookingTest {
     void validRequestIsBooked() {
         long cabinId = data.newCabin();
         ObjectNode booking = RequestBodies.onlineBooking();
+        double nightlyRate = RequestBodies.cabin().get("nightlyRate").doubleValue();
 
         Response created = api.bookOnline(cabinId, booking, LodgeData.newKey());
 
         CreatedBooking.idOf(created);
         created.then().header(LodgeApi.IDEMPOTENT_REPLAYED, nullValue());
-        assertEquals(THREE_NIGHTS_AT_100, created.jsonPath().getDouble("totalPrice"));
+        assertEquals(NIGHTS * nightlyRate, created.jsonPath().getDouble("totalPrice"), ROUNDING);
         assertEquals(cabinId, created.jsonPath().getLong("cabinId"));
         SentValues.assertReturned(booking, created);
         SentValues.assertReturned(booking, api.getCreated(created));
