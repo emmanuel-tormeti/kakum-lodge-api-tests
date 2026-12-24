@@ -98,17 +98,18 @@ Exact versions are pinned in `pom.xml` and `.mvn/wrapper/maven-wrapper.propertie
 - The application must not be changed to make a test pass.
 - The API keeps its data in memory. A restart loses everything and returns it to the seeded data.
 - The API has no way to delete history or keys, so each run leaves some behind until a restart.
+- The deployed API depends on a free Railway trial. It may be asleep, restart at any time, or stop when the trial ends.
 - Behind a proxy, the host in a `Location` header can differ from `BASE_URL`.
 
 ## 7. Entry and exit criteria
 
-Run the commands from the root of this repository, with `kakum-lodge-api` cloned beside it.
+Run the commands from the root of this repository. The two checks marked *local API only* also need `kakum-lodge-api` cloned beside it. They look at that clone, so they say nothing about the deployed API. For the deployed API, add `-DBASE_URL` to the `./mvnw clean test` commands (section 9.3).
 
 | Entry criterion | Check |
 |---|---|
 | Java 21 or later is in use | `./mvnw -version` shows `Java version: 21` or higher |
-| The API is the version under test | `git -C ../kakum-lodge-api rev-parse --short HEAD` prints `4ed2c80` |
-| The pinned contract is unchanged | `cmp ../kakum-lodge-api/docs/openapi.json src/test/resources/openapi.json` prints nothing |
+| The API is the version under test (*local API only*) | `git -C ../kakum-lodge-api rev-parse --short HEAD` prints `4ed2c80` |
+| The pinned contract is unchanged (*local API only*) | `cmp ../kakum-lodge-api/docs/openapi.json src/test/resources/openapi.json` prints nothing |
 | The API answers and follows the contract | `./mvnw clean test -Dtest=SmokeTest` ends in `BUILD SUCCESS` |
 
 | Exit criterion | Check |
@@ -136,7 +137,7 @@ Highest priority first. Likelihood and impact are the author's judgement.
 | An existing endpoint stops following its contract | Product | Medium | High | All CAB-TP and FDB-TP scenarios; F4 for the history |
 | The deployed API is not the version under test | Project | Medium | High | Clear the `BASE_URL` repository variable, so CI builds the tag `lab-baseline` itself |
 | An overlapping online booking is accepted | Product | Low | High | OVL-TP-001 to OVL-TP-005 |
-| The deployed API is asleep or restarts during a run | Project | High | Medium | CI waits until it answers; run again after a restart |
+| The deployed API is asleep, restarts during a run, or stops when the Railway trial ends | Project | High | Medium | CI waits up to about 5 minutes for it to answer; run again after a restart; clear `BASE_URL` if it is gone |
 | A wrong price is charged or recorded | Product | Medium | Medium | ONB-TP-001, HIS-TP-001, HIS-TP-002 |
 | A cabin is booked for more guests than it sleeps | Product | Medium | Medium | ONB-TP-006; F2 for the front desk |
 | RTY-TP-005 or OVL-TP-005 passes without the requests truly colliding | Project | Medium | Medium | RTY-TP-001, RTY-TP-002 and OVL-TP-001 prove the rules without relying on timing |
@@ -194,7 +195,9 @@ The address is taken from the `BASE_URL` system property, then the `BASE_URL` en
 
 Results are written to `target/allure-results` and `target/surefire-reports`.
 
-The suite also runs from its own Docker image, which is how GitHub Actions runs it. There it tests the address in the repository variable `BASE_URL` if that is set. If not, it builds and starts the API itself from the tag `lab-baseline`, which is on commit `4ed2c80`.
+The suite also runs from its own Docker image, which is how GitHub Actions runs it. CI currently tests the deployed API, because the repository variable `BASE_URL` is set to its address. Clearing that variable makes CI build and start the API itself from the tag `lab-baseline`, which is on commit `4ed2c80`.
+
+The [README](../README.md#run-it) gives the deployed address and the command to run against it.
 
 ### 9.4 Run a scenario by hand
 

@@ -40,6 +40,14 @@ To test another address:
 ./mvnw clean test -DBASE_URL=http://localhost:9090
 ```
 
+To test the deployed API, which needs no Docker or local API:
+
+```bash
+./mvnw clean test -DBASE_URL=https://kakum-lodge-api-production.up.railway.app
+```
+
+Expect the same count. The deployed API runs on a free Railway trial, so it may be asleep, restart during a run, or stop when the trial ends. If many tests fail, open `/api/cabins` at that address, wait for the list of cabins, then run the suite again.
+
 To run the suite in Docker, on Linux:
 
 ```bash
@@ -68,7 +76,7 @@ The suite runs on every push. A failed test fails the run, and the results are p
 
 A [sample report](docs/sample-report/index.html) from one run is kept here. Download it and open it in a browser.
 
-CI starts the API itself. To test a deployed API instead, set the repository variable `BASE_URL`.
+CI currently tests the deployed API, because the repository variable `BASE_URL` holds its address. Clear that variable to make CI build and start the API itself from the tag `lab-baseline`, for example if the deployed API is no longer available.
 
 ## Documents
 
