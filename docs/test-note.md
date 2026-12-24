@@ -24,6 +24,7 @@ Every retry and overlap test was shown to fail, first with a wrong input and the
 - **Contract and values are both checked.** The contract marks no response field as required, so the validator alone would accept an empty object. Tests also assert the values.
 - **New response fields are accepted.** Seasonal pricing may add some, and that should not fail the suite.
 - **Each test makes its own cabin and removes it.** Seeded data is never touched. If the cleanup fails, the test fails.
+- **CI tests the deployed API.** It stands in for a company staging environment, and should stay up until about mid-January 2027. Clearing the repository variable `BASE_URL` makes CI build the tag `lab-baseline` instead.
 - **F2 and F3 assert today's behaviour.** The API documents them as limits. F3 is a duplicate booking, so the known findings explain [why it is not a defect](known-findings.md#f3-a-repeated-front-desk-request-creates-a-second-booking).
 
 ## Limits of the suite
