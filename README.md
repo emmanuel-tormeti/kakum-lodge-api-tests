@@ -47,6 +47,18 @@ docker build -t kakum-lodge-api-tests .
 docker run --rm --network host -e BASE_URL=http://localhost:8080 kakum-lodge-api-tests
 ```
 
+## Try the endpoints in Postman
+
+Import `postman/kakum-lodge.postman_collection.json` and run the whole collection from top to bottom, because later requests use the cabin made by the first. It deletes what it creates. For another address, change the collection variable `baseUrl`.
+
+With Node installed, it also runs without Postman:
+
+```bash
+npx newman@6.2.3 run postman/kakum-lodge.postman_collection.json
+```
+
+Three checks fail until F1 and F4 are fixed.
+
 ## Results in GitHub Actions
 
 The suite runs on every push. A failed test fails the run, and the results are published either way:
@@ -69,4 +81,5 @@ CI starts the API itself. To test a deployed API instead, set the repository var
 | `src/test/java/.../apitests` | Tests by feature: `cabins`, `frontdesk`, `onlinebooking`, `history`, `availability` |
 | `src/test/java/.../apitests/{client,contract,support,config}` | Shared code |
 | `src/test/resources` | Settings, request bodies and the pinned contract |
+| `postman` | The Postman collection |
 | `scripts/write-summary.sh` | The CI job summary, with the list of expected failures |

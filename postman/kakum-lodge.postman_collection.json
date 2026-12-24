@@ -1,0 +1,1952 @@
+{
+  "info": {
+    "name": "Kakum Lodge API",
+    "description": "Every endpoint of the booking API, named after the scenarios in docs/test-plan.md. Run the whole collection from top to bottom: later requests use the cabin and bookings made earlier, and the last folder deletes them. The three checks in folder 6 for F1 and F4 fail until the API is fixed; see docs/known-findings.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code !== 204) {",
+          "    pm.test(\"The body is JSON\", () => {",
+          "        pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Cabins",
+      "item": [
+        {
+          "name": "CAB-TP-003 Create a cabin",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"duplicateId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set(\"cabinId\", pm.response.json().id);",
+                  "pm.test(\"The cabin sent is returned\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include({ name: \"QA cabin\", sleeps: 2, nightlyRate: 100 });",
+                  "});",
+                  "pm.test(\"Location leads to the new resource\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/cabins/\" + pm.response.json().id + \"$\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA cabin\",\n  \"sleeps\": 2,\n  \"nightlyRate\": 100.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-002 List the cabins",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The new cabin is listed\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.map((cabin) => cabin.id)).to.include(Number(pm.collectionVariables.get(\"cabinId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-010 Read the cabin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"It is the cabin created\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.equal(Number(pm.collectionVariables.get(\"cabinId\")));",
+                  "    pm.expect(body.name).to.equal(\"QA cabin\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-013 Change the cabin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The new name is returned\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.name).to.equal(\"QA cabin renamed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA cabin renamed\",\n  \"sleeps\": 2,\n  \"nightlyRate\": 100.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-005 Create a cabin without a name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error names name\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.have.property(\"name\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sleeps\": 2,\n  \"nightlyRate\": 100.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-012 Read a cabin id that is not a number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is the Spring default\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"path\");",
+                  "    pm.expect(body).to.not.have.any.keys(\"message\", \"fields\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "abc"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 Online booking",
+      "item": [
+        {
+          "name": "ONB-TP-001 Book online",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"idempotencyKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set(\"onlineBookingId\", pm.response.json().id);",
+                  "pm.test(\"Three nights at 100 cost 300\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include({ checkIn: \"2030-03-10\", checkOut: \"2030-03-13\", totalPrice: 300 });",
+                  "});",
+                  "pm.test(\"Location leads to the new resource\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/bookings/\" + pm.response.json().id + \"$\"));",
+                  "});",
+                  "pm.test(\"The answer is not a replay\", () => {",
+                  "    pm.expect(pm.response.headers.has(\"Idempotent-Replayed\")).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RTY-TP-001 Retry with the same key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"The original booking is returned as a replay\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.equal(Number(pm.collectionVariables.get(\"onlineBookingId\")));",
+                  "    pm.expect(pm.response.headers.get(\"Idempotent-Replayed\")).to.equal(\"true\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RTY-TP-004 Same key, different guest",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"Other Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "OVL-TP-001 Overlapping dates, new key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkIn\": \"2030-03-12\",\n  \"checkOut\": \"2030-03-15\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-002 The cabin still has one booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Only the first booking is stored\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.map((booking) => booking.id)).to.eql([Number(pm.collectionVariables.get(\"onlineBookingId\"))]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?cabinId={{cabinId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "cabinId",
+                  "value": "{{cabinId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ONB-TP-006 Too many guests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error names guests\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.have.property(\"guests\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 3,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ONB-TP-008 No Idempotency-Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error names Idempotency-Key\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.have.property(\"Idempotency-Key\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 Availability",
+      "item": [
+        {
+          "name": "AVL-TP-002 Booked dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The booked dates are listed\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.available).to.be.false;",
+                  "    pm.expect(body.bookedRanges).to.eql([{ checkIn: \"2030-03-10\", checkOut: \"2030-03-13\" }]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/availability?checkIn=2030-03-10&checkOut=2030-03-13",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "checkIn",
+                  "value": "2030-03-10"
+                },
+                {
+                  "key": "checkOut",
+                  "value": "2030-03-13"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "AVL-TP-003 Dates from the check-out day",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The cabin is available\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.available).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/availability?checkIn=2030-03-13&checkOut=2030-03-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "checkIn",
+                  "value": "2030-03-13"
+                },
+                {
+                  "key": "checkOut",
+                  "value": "2030-03-15"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "AVL-TP-005 No check-out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error names checkOut\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.have.property(\"checkOut\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/availability?checkIn=2030-03-10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "checkIn",
+                  "value": "2030-03-10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 Booking history",
+      "item": [
+        {
+          "name": "HIS-TP-001 History of the online booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"It is active with its price\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include({ status: \"ACTIVE\", chargedPrice: 300 });",
+                  "    pm.expect(body.entries.map((entry) => entry.change)).to.eql([\"CREATED\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking-history/{{onlineBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking-history",
+                "{{onlineBookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HIS-TP-004 History of an unknown booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking-history/9223372036854775807",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking-history",
+                "9223372036854775807"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HIS-TP-005 History of an id that is not a number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is the Spring default\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"path\");",
+                  "    pm.expect(body).to.not.have.any.keys(\"message\", \"fields\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking-history/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking-history",
+                "abc"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 Front desk bookings",
+      "item": [
+        {
+          "name": "FDB-TP-005 Make a booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set(\"frontDeskBookingId\", pm.response.json().id);",
+                  "pm.test(\"The booking sent is returned\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include({ checkIn: \"2030-04-10\", checkOut: \"2030-04-13\", guestName: \"QA Guest\" });",
+                  "});",
+                  "pm.test(\"Location leads to the new resource\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/bookings/\" + pm.response.json().id + \"$\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-04-10\",\n  \"checkOut\": \"2030-04-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-001 List all bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The new booking is listed\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.map((booking) => booking.id)).to.include(Number(pm.collectionVariables.get(\"frontDeskBookingId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-014 Read the booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"It is the booking made\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.equal(Number(pm.collectionVariables.get(\"frontDeskBookingId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{frontDeskBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{frontDeskBookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-017 Change the dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The new dates are returned\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include({ checkIn: \"2030-04-20\", checkOut: \"2030-04-22\" });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{frontDeskBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{frontDeskBookingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-04-20\",\n  \"checkOut\": \"2030-04-22\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-007 Empty guest name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error names guestName\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.have.property(\"guestName\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-010 Check-out before check-in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-09\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-016 Read a booking id that is not a number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"The error is the Spring default\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"path\");",
+                  "    pm.expect(body).to.not.have.any.keys(\"message\", \"fields\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "abc"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 Known findings (F1 and F4 fail until the API is fixed)",
+      "item": [
+        {
+          "name": "F1 Book dates that are already booked",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"duplicateId\", pm.response.json().id);",
+                  "}",
+                  "pm.test(\"The overlap is refused with 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"Other Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "F1 Move a booking onto booked dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"The overlap is refused with 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{frontDeskBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{frontDeskBookingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "F4 History of the front desk booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"chargedPrice is a number, as the contract says\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.chargedPrice).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking-history/{{frontDeskBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking-history",
+                "{{frontDeskBookingId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 Clean up, then use the deleted ids",
+      "item": [
+        {
+          "name": "Delete the duplicate booking from F1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.has(\"duplicateId\")) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{duplicateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{duplicateId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-024 Delete the front desk booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{frontDeskBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{frontDeskBookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-024 Delete the online booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{onlineBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{onlineBookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "HIS-TP-003 History of the deleted booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The history ends with the removal\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.equal(\"REMOVED\");",
+                  "    pm.expect(body.entries[body.entries.length - 1].change).to.equal(\"REMOVED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/booking-history/{{onlineBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "booking-history",
+                "{{onlineBookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-015 Read a deleted booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{onlineBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{onlineBookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-022 Change a deleted booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{onlineBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{onlineBookingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-025 Delete a deleted booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{onlineBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{onlineBookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-018 Delete the cabin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-011 Read a deleted cabin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-017 Change a deleted cabin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA cabin\",\n  \"sleeps\": 2,\n  \"nightlyRate\": 100.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CAB-TP-019 Delete a deleted cabin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ONB-TP-012 Book a deleted cabin online",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "FDB-TP-013 Book a deleted cabin at the front desk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cabinId\": {{cabinId}},\n  \"checkIn\": \"2030-03-10\",\n  \"checkOut\": \"2030-03-13\",\n  \"guests\": 2,\n  \"guestName\": \"QA Guest\",\n  \"phone\": \"0240000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "AVL-TP-008 Availability of a deleted cabin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The error names no field\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.include.keys(\"timestamp\", \"status\", \"error\", \"message\", \"fields\");",
+                  "    pm.expect(body.fields).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cabins/{{cabinId}}/availability?checkIn=2030-03-10&checkOut=2030-03-13",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cabins",
+                "{{cabinId}}",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "checkIn",
+                  "value": "2030-03-10"
+                },
+                {
+                  "key": "checkOut",
+                  "value": "2030-03-13"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
