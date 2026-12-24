@@ -8,9 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Creates cabins for one test and removes them, with every booking in them, when closed.
- */
 public final class LodgeData implements AutoCloseable {
 
     private final LodgeApi api = LodgeApi.forValidRequests();
@@ -26,7 +23,7 @@ public final class LodgeData implements AutoCloseable {
         return id;
     }
 
-    /** Also takes a refused request, in case the API stores a cabin it should have refused. */
+    /** Error tests use this too, in case the API stores a cabin it should have refused. */
     public Response removeLater(Response cabinAnswer) {
         if (cabinAnswer.statusCode() == 201) {
             cabinIds.add(cabinAnswer.jsonPath().getLong("id"));

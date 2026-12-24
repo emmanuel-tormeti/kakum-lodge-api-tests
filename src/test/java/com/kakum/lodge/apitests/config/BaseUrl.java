@@ -17,7 +17,7 @@ public final class BaseUrl {
                 () -> ConfigFile.load().required(FILE_KEY));
     }
 
-    // CI passes an unset repository variable as an empty string, so blank counts as absent.
+    // An empty environment variable means that no address was chosen, so blank counts as absent.
     static String resolve(UnaryOperator<String> properties, UnaryOperator<String> environment,
                           Supplier<String> file) {
         return Stream.of(properties, environment)

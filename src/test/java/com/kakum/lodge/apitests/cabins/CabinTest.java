@@ -74,6 +74,7 @@ class CabinTest {
     @Test
     @DisplayName("CAB-TP-018 A deleted cabin is gone")
     void deletedCabinIsGone() {
+        // Not made through LodgeData, whose cleanup would fail on a cabin that is already gone.
         long id = api.createCabin(RequestBodies.cabin()).jsonPath().getLong("id");
 
         api.deleteCabin(id).then().statusCode(204).body(emptyString());

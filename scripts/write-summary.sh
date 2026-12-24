@@ -25,7 +25,7 @@ total() {
     awk '{ sum += $1 } END { print sum + 0 }'
 }
 
-# Prints one line for each expected failure (expected or changed) and each other failure (other).
+# "changed" marks a known finding that did not fail as expected.
 classify() {
   expected_failures | awk -F'|' '
     NR == FNR { finding[$2] = $1; symptom[$2] = $3; text[$2] = $4; order[++count] = $2; next }

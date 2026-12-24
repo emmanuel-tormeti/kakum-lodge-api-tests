@@ -10,9 +10,6 @@ import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.ResponseSpecification;
 
-/**
- * The API answers errors with two different bodies: its own ApiError and the Spring default.
- */
 public final class ErrorBodies {
 
     private ErrorBodies() {

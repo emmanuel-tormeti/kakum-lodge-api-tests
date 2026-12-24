@@ -101,6 +101,7 @@
             <artifactId>jackson-databind</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Shows the validator's warnings, such as a body it did not check -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
@@ -165,6 +166,7 @@
                     </argLine>
                     <failIfNoTests>true</failIfNoTests>
                 </configuration>
+                <!-- Makes Maven download the jar that argLine points to -->
                 <dependencies>
                     <dependency>
                         <groupId>org.aspectj</groupId>

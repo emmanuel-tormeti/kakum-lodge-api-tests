@@ -11,6 +11,7 @@ env:
   # Leave the repository variable unset to test the pinned tag instead of a deployed API.
   BASE_URL: ${{ vars.BASE_URL }}
   API_REPOSITORY: emmanuel-tormeti/kakum-lodge-api
+  # A tag rather than the commit id; see docs/test-note.md.
   API_REF: lab-baseline
   API_PORT: 8080
   API_CONTAINER: kakum-lodge-api
@@ -59,7 +60,7 @@ jobs:
             --env PORT="$API_PORT" --publish "$API_PORT:$API_PORT" "$API_CONTAINER"
 
       - name: Wait for the API
-        # --retry-max-time ends the wait. The --retry count is only set high enough not to end it first.
+        # --retry-max-time ends the wait; --retry is only high enough not to end it first.
         run: |
           curl --fail --silent --show-error --output /dev/null \
             --retry "$API_MAX_WAIT_SECONDS" --retry-delay "$API_RETRY_DELAY_SECONDS" \

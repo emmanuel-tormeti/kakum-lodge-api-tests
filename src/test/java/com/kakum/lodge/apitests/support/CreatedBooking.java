@@ -11,7 +11,6 @@ public final class CreatedBooking {
     private CreatedBooking() {
     }
 
-    /** Fails unless the answer is a 201 whose Location leads to the new booking. */
     public static long idOf(Response created) {
         created.then().statusCode(201).contentType(ContentType.JSON);
         long id = created.jsonPath().getLong("id");

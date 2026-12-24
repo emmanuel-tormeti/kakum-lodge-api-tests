@@ -21,8 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * F1 and F4 assert the correct behaviour, so they fail until the API is fixed. F2 and F3 assert
- * limits that the API documents, so a failure there means that a limit has changed. See section 13
- * of docs/test-plan.md.
+ * limits that the API documents. See section 13 of docs/test-plan.md.
  */
 @Feature("Known findings")
 @DisplayName("Known findings")
@@ -42,6 +41,7 @@ class KnownFindingsTest {
         long onlineId = CreatedBooking.idOf(api.bookOnline(
                 cabinId, RequestBodies.onlineBooking(), LodgeData.newKey()));
 
+        // A different guest, so that this is an overlap and not the repeated request of F3.
         Response overlapping = api.bookAtFrontDesk(RequestBodies.frontDeskBooking(cabinId)
                 .put("guestName", "Other Guest"));
 

@@ -51,6 +51,7 @@ class BookingRetryTest {
     void retryAfterTheBookingWasDeletedStillCreatesNothing() {
         long cabinId = data.newCabin();
         Response original = api.bookOnline(cabinId, booking, key);
+        // The nights are free again, so only the key can stop a second booking.
         api.deleteBooking(CreatedBooking.idOf(original)).then().statusCode(204);
 
         Response retry = api.bookOnline(cabinId, booking, key);

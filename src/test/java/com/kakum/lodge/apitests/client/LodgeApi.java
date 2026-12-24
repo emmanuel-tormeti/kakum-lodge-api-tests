@@ -113,7 +113,7 @@ public final class LodgeApi {
         return request().get(locationPath(created));
     }
 
-    // Behind a proxy the API reports the wrong scheme or host, so only the path is compared.
+    // Behind a proxy the scheme or host can be wrong, so only the path is used.
     public static String locationPath(Response created) {
         return URI.create(created.getHeader("Location")).getPath();
     }
