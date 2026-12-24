@@ -13,6 +13,7 @@ import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import java.net.URI;
+import java.util.Map;
 
 /**
  * Ids and bodies are plain objects so that tests can also send values the API must refuse.
@@ -25,6 +26,7 @@ public final class LodgeApi {
     private static final String CABINS = "/api/cabins";
     private static final String CABIN = CABINS + "/{id}";
     private static final String CABIN_BOOKINGS = CABINS + "/{cabinId}/bookings";
+    private static final String AVAILABILITY = CABINS + "/{cabinId}/availability";
     private static final String BOOKINGS = "/api/bookings";
     private static final String BOOKING = BOOKINGS + "/{id}";
     private static final String BOOKING_HISTORY = "/api/booking-history/{bookingId}";
@@ -51,6 +53,10 @@ public final class LodgeApi {
 
     public Response deleteCabin(Object id) {
         return request().delete(CABIN, id);
+    }
+
+    public Response availability(Object cabinId, Map<String, String> dates) {
+        return request().queryParams(dates).get(AVAILABILITY, cabinId);
     }
 
     public Response bookOnline(Object cabinId, Object body, String idempotencyKey) {
