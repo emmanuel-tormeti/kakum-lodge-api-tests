@@ -3,14 +3,8 @@ package com.kakum.lodge.apitests;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasEntry;
-import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.atlassian.oai.validator.report.ValidationReport;
-import com.atlassian.oai.validator.restassured.OpenApiValidationFilter.OpenApiValidationException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.kakum.lodge.apitests.client.LodgeApi;
 import com.kakum.lodge.apitests.support.CreatedBooking;
@@ -26,9 +20,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * F1 asserts the correct behaviour, so it fails until the API is fixed. The others assert today's
- * behaviour, so a failure there means that the API has changed. See section 13 of
- * docs/test-plan.md.
+ * F1 and F4 assert the correct behaviour, so they fail until the API is fixed. F2 and F3 assert
+ * limits that the API documents, so a failure there means that a limit has changed. See section 13
+ * of docs/test-plan.md.
  */
 @Feature("Known findings")
 @DisplayName("Known findings")
@@ -110,21 +104,11 @@ class KnownFindingsTest {
     }
 
     @Test
-    @DisplayName("F4 The history of a front desk booking has no price, which breaks the contract")
-    void historyOfAFrontDeskBookingBreaksTheContract() {
+    @DisplayName("F4 The history of a front desk booking follows the contract")
+    void historyOfAFrontDeskBookingFollowsTheContract() {
         long id = book(RequestBodies.frontDeskBooking(data.newCabin()));
 
-        LodgeApi.withoutContractCheck().historyOf(id).then()
-                .statusCode(200)
-                .contentType(ContentType.JSON)
-                .body("$", hasEntry(equalTo("chargedPrice"), nullValue()));
-
-        OpenApiValidationException breach = assertThrows(OpenApiValidationException.class,
-                () -> api.historyOf(id));
-        assertEquals(List.of("validation.response.body.schema.type"),
-                breach.getValidationReport().getMessages().stream()
-                        .map(ValidationReport.Message::getKey)
-                        .toList());
+        api.historyOf(id).then().statusCode(200).contentType(ContentType.JSON);
     }
 
     private long book(ObjectNode booking) {
