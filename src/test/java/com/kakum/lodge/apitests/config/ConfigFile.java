@@ -1,6 +1,5 @@
 package com.kakum.lodge.apitests.config;
 
-import com.kakum.lodge.apitests.support.ClasspathFile;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;

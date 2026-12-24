@@ -1,4 +1,4 @@
-package com.kakum.lodge.apitests.support;
+package com.kakum.lodge.apitests.config;
 
 import java.io.IOException;
 import java.io.InputStream;

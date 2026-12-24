@@ -2,8 +2,8 @@ package com.kakum.lodge.apitests.contract;
 
 import com.atlassian.oai.validator.OpenApiInteractionValidator;
 import com.atlassian.oai.validator.report.LevelResolverFactory;
+import com.kakum.lodge.apitests.config.ClasspathFile;
 import com.kakum.lodge.apitests.config.ConfigFile;
-import com.kakum.lodge.apitests.support.ClasspathFile;
 
 /**
  * The contract declares success bodies as any media type and lists no required response
