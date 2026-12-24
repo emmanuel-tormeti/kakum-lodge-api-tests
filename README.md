@@ -1,0 +1,72 @@
+# Kakum Lodge API tests
+
+Automated tests for the [Kakum Lodge booking API](https://github.com/emmanuel-tormeti/kakum-lodge-api), covering all 13 operations. Built with JUnit, REST Assured, an OpenAPI validator and Allure.
+
+> [!WARNING]
+> **The run fails today, on purpose.** Three tests fail because of two defects in the API: the front desk can double-book a cabin (F1), and the history of a front desk booking breaks the contract (F4). See the [known findings](docs/known-findings.md).
+
+## Run it
+
+You need JDK 21 or later, Docker, Git, and port 8080 free. Maven is downloaded for you.
+
+**1. Start the API:**
+
+```bash
+git clone --branch lab-baseline https://github.com/emmanuel-tormeti/kakum-lodge-api.git
+docker build -t kakum-lodge-api kakum-lodge-api
+docker run --rm -d --name kakum-lodge-api -p 8080:8080 kakum-lodge-api
+curl http://localhost:8080/api/cabins
+```
+
+The API is ready when the last command returns a list of cabins.
+
+**2. Run the suite** from the root of this repository:
+
+```bash
+./mvnw clean test
+```
+
+**3. Check the result.** Until F1 and F4 are fixed, expect `BUILD FAILURE` with this count:
+
+```text
+Tests run: 137, Failures: 2, Errors: 1, Skipped: 0
+```
+
+The two failures are F1 and the error is F4. Any other failure is new: follow [When a test fails](docs/test-plan.md#16-when-a-test-fails).
+
+To test another address:
+
+```bash
+./mvnw clean test -DBASE_URL=http://localhost:9090
+```
+
+To run the suite in Docker, on Linux:
+
+```bash
+docker build -t kakum-lodge-api-tests .
+docker run --rm --network host -e BASE_URL=http://localhost:8080 kakum-lodge-api-tests
+```
+
+## Results in GitHub Actions
+
+The suite runs on every push. A failed test fails the run, and the results are published either way:
+
+- **Job summary:** the expected failures, and whether anything else failed.
+- **HTML report:** an artifact of every run. The latest run on `main` is also on [GitHub Pages](https://emmanuel-tormeti.github.io/kakum-lodge-api-tests/).
+
+CI starts the API itself. To test a deployed API instead, set the repository variable `BASE_URL`.
+
+## Documents
+
+- [Test plan](docs/test-plan.md): scope, risks and every scenario
+- [Known findings](docs/known-findings.md): what is wrong in the API, and how to fix it
+- [Test note](docs/test-note.md): what the suite proves, and its limits
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| `src/test/java/.../apitests` | Tests by feature: `cabins`, `frontdesk`, `onlinebooking`, `history`, `availability` |
+| `src/test/java/.../apitests/{client,contract,support,config}` | Shared code |
+| `src/test/resources` | Settings, request bodies and the pinned contract |
+| `scripts/write-summary.sh` | The CI job summary, with the list of expected failures |
